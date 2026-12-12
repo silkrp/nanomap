@@ -5,6 +5,10 @@
 */
 include { PREPARE_READS          } from '../modules/local/prepare_reads/main'
 include { FASTPLONG              } from '../modules/nf-core/fastplong/main'
+include { NAMESORT_READS as NAMESORT_UNTRIMMED } from '../modules/local/namesort_reads/main'
+include { NAMESORT_READS as NAMESORT_TRIMMED   } from '../modules/local/namesort_reads/main'
+include { MODKIT_REPAIR          } from '../modules/nf-core/modkit/repair/main'
+include { RESCUE_UNREPAIRED      } from '../modules/local/rescue_unrepaired/main'
 include { MINIMAP2_INDEX         } from '../modules/nf-core/minimap2/index/main'
 include { MINIMAP2_ALIGN         } from '../modules/nf-core/minimap2/align/main'
 include { MULTIQC                } from '../modules/nf-core/multiqc/main'
@@ -46,8 +50,28 @@ workflow NANOMAP {
     //
     if (!params.skip_fastplong) {
         FASTPLONG(ch_reads, [], false, false)
-        ch_reads = FASTPLONG.out.reads
         ch_multiqc_files = ch_multiqc_files.mix(FASTPLONG.out.json.map { _meta, json -> json })
+
+        //
+        // Repair the modification tags of trimmed reads. fastplong trims SEQ but leaves MM/ML/MN as
+        // they were, so they no longer match the read (modkit then fails or calls the wrong bases).
+        // modkit repair projects the tags of the untrimmed read onto the trimmed one.
+        //
+        def keep_tags = params.keep_tags.tokenize(',')*.trim()
+        if (!params.skip_modtag_repair && (keep_tags.contains('*') || keep_tags.contains('MM'))) {
+            NAMESORT_UNTRIMMED(PREPARE_READS.out.reads)
+            NAMESORT_TRIMMED(FASTPLONG.out.reads)
+            def ch_repair_in = NAMESORT_UNTRIMMED.out.bam
+                .join(NAMESORT_TRIMMED.out.bam, failOnMismatch: true, failOnDuplicate: true)
+            MODKIT_REPAIR(ch_repair_in)
+            // reads modkit could not repair are kept, without their stale MM/ML/MN tags
+            RESCUE_UNREPAIRED(
+                NAMESORT_TRIMMED.out.bam.join(MODKIT_REPAIR.out.bam, failOnMismatch: true, failOnDuplicate: true)
+            )
+            ch_reads = RESCUE_UNREPAIRED.out.bam
+        } else {
+            ch_reads = FASTPLONG.out.reads
+        }
     }
 
     //
@@ -64,7 +88,8 @@ workflow NANOMAP {
     }
 
     //
-    // MODULE: Align with minimap2 (-y keeps the modification tags; options in conf/modules.config)
+    // MODULE: Align with minimap2 (-y keeps the modification tags; options in conf/modules.config).
+    // Input is FASTQ.gz, or the repaired unaligned BAM (converted with samtools fastq -T '*').
     //
     MINIMAP2_ALIGN(ch_reads, ch_index, true, 'bai', false, false)
     def ch_bam = MINIMAP2_ALIGN.out.bam.join(MINIMAP2_ALIGN.out.index, failOnMismatch: true, failOnDuplicate: true)

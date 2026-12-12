@@ -1,0 +1,4 @@
+sample,reads
+SAMPLE1,tests/data/sample1.fastq.gz
+SAMPLE2,tests/data/sample2_run1.bam
+SAMPLE2,tests/data/sample2_run2.fastq.gz

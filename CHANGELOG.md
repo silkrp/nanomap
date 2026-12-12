@@ -13,16 +13,18 @@ Rebuild of nanomap (v1, now `nanomap_old`) on the nf-core template 4.2.2.
 - `PREPARE_READS`: merges a sample's inputs into one FASTQ.gz and keeps only the read-header tags in `--keep_tags` (default `MM,ML,MN`).
 - fastplong read trimming / filtering (`--skip_fastplong` to turn it off).
 - minimap2 alignment with `-x lr:hq` (`--minimap2_preset`) for both the index and the alignment, `-y` to copy tags, `-Y` (soft-clipped supplementaries) and `--MD`.
+- Repair of the modification tags of trimmed reads: fastplong trims SEQ but not MM/ML/MN. The trimmed and untrimmed reads are name-sorted unaligned BAMs, `modkit repair` projects the tags onto the trimmed reads, and reads it cannot repair are kept with MM/ML/MN removed (counts in `modtag_repair/<sample>.modtags_fixed.modtag_repair.tsv`). `--skip_modtag_repair` turns it off; it is also skipped with `--skip_fastplong` or when `--keep_tags` does not include MM.
 - `--minimap2_index` to use a prebuilt index; `--save_reference` to save the one the pipeline builds.
 - Small local test dataset (`tests/data/`, made by `make_test_data.sh`).
 
 ### `Fixed`
 
 - Only one RG tag per read: Dorado's RG tag is no longer copied alongside the one minimap2 adds.
+- MM/ML/MN tags of reads trimmed by fastplong no longer describe the untrimmed read (modkit panics / wrong calls in v1).
 - Supplementary alignments are soft-clipped (`-Y`), so their MM/ML tags still match SEQ.
 
 ### `Dependencies`
 
-- Nextflow >= 26.04.0, nf-schema 2.8.0, minimap2 2.30, fastplong 0.4.1, samtools 1.25.
+- Nextflow >= 26.04.0, nf-schema 2.8.0, minimap2 2.30, fastplong 0.4.1, samtools 1.25, modkit 0.6.4.
 
 ### `Deprecated`

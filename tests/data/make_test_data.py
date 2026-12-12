@@ -1,0 +1,80 @@
+#!/usr/bin/env python3
+"""
+Make the small test dataset in tests/data/ (deterministic).
+
+  reference.fa             2 random contigs (chrA 60 kb, chrB 40 kb)
+  sample1.fastq.gz         Dorado-like FASTQ: header tags qs, RG, mv, MM, ML, MN
+  sample2_run1.fastq.gz    as above (converted to sample2_run1.bam by make_test_data.sh)
+  sample2_run2.fastq.gz    second run of sample 2
+
+Reads are reference substrings (either strand) with ~1% substitutions. Some reads start with
+an ONT adapter sequence (for fastplong to trim) and some are chimeric (two regions joined),
+so they give supplementary alignments. MM/ML describe 5hmC (C+h) and 5mC (C+m) calls on
+every C of the read as sequenced; MN is the read length.
+"""
+import gzip, random
+
+random.seed(42)
+COMP = str.maketrans("ACGT", "TGCA")
+ADAPTER = "TTTTTTTTCCTGTACTTCGTTCAGTTACGTATTGCT"  # ONT ligation adapter (LA) top strand
+
+
+def rc(s):
+    return s.translate(COMP)[::-1]
+
+
+def mutate(s, rate=0.01):
+    s = list(s)
+    for i in range(len(s)):
+        if random.random() < rate:
+            s[i] = random.choice("ACGT".replace(s[i], ""))
+    return "".join(s)
+
+
+def mod_tags(seq):
+    n = seq.count("C")
+    skips = ",".join(["0"] * n)
+    ml_h = [random.randint(0, 40) for _ in range(n)]
+    # the h + m probabilities of one C must not exceed 1 (255), as in real Dorado calls
+    ml_m = [random.randint(150, 255 - h) if random.random() < 0.7 else random.randint(0, 40) for h in ml_h]
+    mm = f"MM:Z:C+h?{',' + skips if n else ''};C+m?{',' + skips if n else ''};"
+    ml = "ML:B:C," + ",".join(map(str, ml_h + ml_m)) if n else "ML:B:C"
+    return [mm, ml, f"MN:i:{len(seq)}"]
+
+
+ref = {"chrA": "".join(random.choice("ACGT") for _ in range(60000)),
+       "chrB": "".join(random.choice("ACGT") for _ in range(40000))}
+with open("reference.fa", "w") as fh:
+    for name, s in ref.items():
+        fh.write(f">{name}\n")
+        for i in range(0, len(s), 60):
+            fh.write(s[i:i + 60] + "\n")
+
+
+def region(min_len, max_len):
+    chrom = random.choice(list(ref))
+    length = random.randint(min_len, max_len)
+    start = random.randint(0, len(ref[chrom]) - length)
+    s = ref[chrom][start:start + length]
+    return s if random.random() < 0.5 else rc(s)
+
+
+def write_reads(path, prefix, n, run_id):
+    with gzip.open(path, "wt") as fh:
+        for i in range(n):
+            if i % 10 == 0:   # chimera -> supplementary alignment
+                seq = region(1500, 3000) + region(1500, 3000)
+            else:
+                seq = region(1000, 6000)
+            seq = mutate(seq)
+            if i % 3 == 0:    # adapter at the read start
+                seq = ADAPTER + seq
+            tags = [f"qs:f:{random.uniform(12, 25):.2f}", f"RG:Z:{run_id}_dna_r10.4.1_e8.2_400bps_sup@v5.0.0",
+                    "mv:B:c,6," + ",".join(random.choice("01") for _ in range(50))] + mod_tags(seq)
+            fh.write(f"@{prefix}_{i:04d}\t" + "\t".join(tags) + "\n")
+            fh.write(seq + "\n+\n" + "".join(chr(33 + random.randint(15, 40)) for _ in seq) + "\n")
+
+
+write_reads("sample1.fastq.gz", "s1read", 300, "run1")
+write_reads("sample2_run1.fastq.gz", "s2r1read", 150, "run2")
+write_reads("sample2_run2.fastq.gz", "s2r2read", 150, "run3")

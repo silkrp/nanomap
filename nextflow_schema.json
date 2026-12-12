@@ -277,6 +277,13 @@
                     "default": false,
                     "fa_icon": "fas fa-forward",
                     "description": "Skip fastplong read trimming / filtering (reads are aligned as they are)."
+                },
+                "skip_modtag_repair": {
+                    "type": "boolean",
+                    "default": false,
+                    "fa_icon": "fas fa-forward",
+                    "description": "Skip repairing the modification tags (MM/ML/MN) of reads trimmed by fastplong.",
+                    "help_text": "fastplong trims the read sequence but not its MM/ML/MN tags, which then no longer match the read. By default the tags are repaired with modkit repair; reads it cannot repair keep their sequence but lose these tags. Skip this only for data basecalled without modified-base calling (it is also skipped when --keep_tags does not include MM, or with --skip_fastplong)."
                 }
             }
         },
