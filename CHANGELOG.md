@@ -19,6 +19,8 @@ Rebuild of the earlier nanomap pipeline (now `nanomap_old`) on the nf-core templ
 - MultiQC: fastplong, modification tag repair, cramino and mosdepth sections, in pipeline order.
 - Documentation (README, usage, output, citations).
 - `--mode dna|cdna|direct_rna`: spliced alignment for RNA (`-x splice:hq`, or `-x splice -uf -k14` for direct RNA) with annotated junctions from `--gtf` (`paftools.js gff2bed`) or `--junc_bed` (minimap2/align module patched with a junction BED input); cramino `--spliced`; mosdepth skipped for RNA; tag repair skipped for cDNA.
+- Sex check (DNA): cramino `--karyotype` per-chromosome read counts -> chrX and chrY density relative to the median autosome and an inferred sex (XX / XY / X0 / unclear) in MultiQC.
+- `--output_format cram`: publish CRAM (samtools view, reference-based compression) instead of BAM; QC runs on the BAM before conversion.
 - `--secondary=no` by default (`--keep_secondary` to keep secondary alignments).
 - Modification tag check on the final BAMs (MN equal to sequence length; MultiQC table and log warning); `--skip_modtag_check`.
 - `test_rna` profile (3 spliced test genes, GTF and cDNA reads).

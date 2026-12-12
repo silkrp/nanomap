@@ -342,6 +342,17 @@
                     "fa_icon": "fas fa-clone",
                     "description": "Keep secondary alignments (by default minimap2 runs with --secondary=no).",
                     "help_text": "Secondary alignments have no sequence (SEQ '*') but keep the MM/ML tags, which some tools do not handle, and are not used for variant, copy-number or methylation calling."
+                },
+                "output_format": {
+                    "type": "string",
+                    "default": "bam",
+                    "enum": [
+                        "bam",
+                        "cram"
+                    ],
+                    "fa_icon": "fas fa-file-archive",
+                    "description": "Format of the published alignments: bam, or cram (smaller; needs the same reference FASTA to read).",
+                    "help_text": "CRAM files are typically 40-60% smaller than BAM and keep all tags, including MM/ML/MN. Tools need the reference used for the alignment to read them (e.g. samtools/modkit --reference, or the REF_PATH environment variable), so keep that FASTA with the CRAMs. QC runs on the BAM before conversion."
                 }
             }
         },

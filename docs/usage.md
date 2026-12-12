@@ -56,6 +56,10 @@ To find out which kind of reads you have, look at the basecalling model in a rea
 
 The minimap2 index depends on the mode (`--minimap2_preset`, and `-k14` for direct RNA), so a prebuilt `--minimap2_index` must have been built for the same mode.
 
+### BAM or CRAM output
+
+`--output_format cram` publishes CRAM instead of BAM: typically 40-60% smaller, with all tags kept (MM/ML/MN included). Tools need the reference FASTA used for the alignment to read a CRAM (`samtools ... -T ref.fa`, `modkit pileup --ref ref.fa`, or the `REF_PATH` environment variable), so keep that FASTA with the CRAMs. The QC steps run on the BAM before conversion.
+
 ### Secondary alignments
 
 minimap2 runs with `--secondary=no`: secondary alignments have no sequence but keep the MM/ML tags, and are not used for variant, copy-number or methylation calling. Use `--keep_secondary` to keep them.

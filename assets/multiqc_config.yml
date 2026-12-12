@@ -26,6 +26,7 @@ custom_content:
     - modtag_repair
     - modtag_check
     - cramino
+    - sex_check
 
 # fastplong reports are titled "<sample>_fastplong_report"
 extra_fn_clean_exts:

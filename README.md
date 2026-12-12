@@ -20,7 +20,7 @@
 2. Read trimming and filtering ([`fastplong`](https://github.com/OpenGene/fastplong))
 3. Repair the modification tags of trimmed reads ([`modkit repair`](https://github.com/nanoporetech/modkit))
 4. Alignment ([`minimap2`](https://github.com/lh3/minimap2): `-x lr:hq -y -Y` for DNA; spliced alignment with annotated junctions for RNA)
-5. Alignment QC ([`cramino`](https://github.com/wdecoster/cramino), [`mosdepth`](https://github.com/brentp/mosdepth), modification tag check)
+5. Alignment QC ([`cramino`](https://github.com/wdecoster/cramino) incl. a sex check, [`mosdepth`](https://github.com/brentp/mosdepth), modification tag check)
 6. QC report ([`MultiQC`](http://multiqc.info/))
 
 ## Usage

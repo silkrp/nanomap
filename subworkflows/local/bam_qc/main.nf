@@ -1,6 +1,6 @@
 //
-// Alignment QC: cramino (read / alignment summary), mosdepth (coverage) and a check that the
-// modification tags match the aligned reads
+// Alignment QC: cramino (read / alignment summary, and a sex check from its per-chromosome
+// read counts), mosdepth (coverage) and a check that the modification tags match the reads
 //
 include { CRAMINO      } from '../../../modules/nf-core/cramino/main'
 include { MOSDEPTH     } from '../../../modules/nf-core/mosdepth/main'
@@ -20,6 +20,40 @@ def craminoColumns() {
     ]
 }
 
+// Sex check from cramino --karyotype: chrX and chrY read density relative to the median autosome.
+// Expected: XX ~ X 1.0 / Y 0; XY ~ X 0.5 / Y ~0.3-0.5 (Y is partly unmappable). Tumours and
+// cell lines are often aneuploid or have lost chrY, so treat the call as a guide.
+// stats: cramino "key -> value" map (karyotype lines are "chromosome -> normalized count").
+// Returns [chrX ratio, chrY ratio, call].
+def inferSex(Map stats) {
+    def autosomes = stats.findAll { key, value -> key ==~ /^(chr)?([1-9]|1[0-9]|2[0-2])$/ && value ==~ /^[0-9.]+$/ }
+        .collect { _key, value -> value as double }
+        .sort()
+    def x_key = ['chrX', 'X'].find { key -> stats.containsKey(key) }
+    if (autosomes.size() < 10 || !x_key) {
+        return ['NA', 'NA', 'NA (no human autosomes / chrX in the reference)']
+    }
+    def mid = autosomes.size().intdiv(2)
+    def median = autosomes.size() % 2 ? autosomes[mid] : (autosomes[mid - 1] + autosomes[mid]) / 2
+    if (median <= 0) {
+        return ['NA', 'NA', 'NA (no autosome reads)']
+    }
+    def y_key = ['chrY', 'Y'].find { key -> stats.containsKey(key) }
+    def x = (stats[x_key] as double) / median
+    def y = y_key ? (stats[y_key] as double) / median : 0.0
+    def call = 'unclear'
+    if (x >= 0.75 && y < 0.1) {
+        call = 'XX (female)'
+    } else if (x >= 0.35 && x < 0.75 && y >= 0.2) {
+        call = 'XY (male)'
+    } else if (x >= 0.35 && x < 0.75 && y < 0.1) {
+        call = 'X0 (male with chrY loss, or female with chrX loss)'
+    } else if (x >= 0.75 && y >= 0.2) {
+        call = 'unclear (two X with Y reads)'
+    }
+    return [String.format('%.2f', x), String.format('%.2f', y), call]
+}
+
 workflow BAM_QC {
 
     take:
@@ -27,6 +61,7 @@ workflow BAM_QC {
     skip_cramino  // boolean
     skip_mosdepth // boolean
     skip_modtag_check // boolean
+    sex_check     // boolean: add the sex check table (cramino run with --karyotype; DNA only)
 
     main:
     def ch_multiqc_files = channel.empty()
@@ -51,6 +86,25 @@ workflow BAM_QC {
             }
             .collectFile(name: 'cramino_mqc.tsv', seed: header, newLine: true, sort: true)
         ch_multiqc_files = ch_multiqc_files.mix(ch_cramino_table)
+
+        if (sex_check) {
+            def sex_header = [
+                "# id: 'sex_check'",
+                "# section_name: 'Sex check'",
+                "# description: 'From the per-chromosome read counts of cramino --karyotype: read density of chrX and chrY relative to the median autosome. Expected: female (XX) chrX ~1.0, chrY ~0; male (XY) chrX ~0.5, chrY ~0.3-0.5. Tumours and cell lines are often aneuploid or have lost chrY, so use the call as a guide (e.g. to spot sample swaps).'",
+                "# plot_type: 'table'",
+                "Sample\tchrX / autosomes\tchrY / autosomes\tInferred sex",
+            ].join('\n')
+            def ch_sex_table = CRAMINO.out.stats
+                .map { meta, txt ->
+                    def stats = txt.readLines()
+                        .findAll { line -> line.contains('\t') }
+                        .collectEntries { line -> def kv = line.split('\t', 2); [(kv[0].trim()): kv[1].trim()] }
+                    ([meta.id] + inferSex(stats)).join('\t')
+                }
+                .collectFile(name: 'sex_check_mqc.tsv', seed: sex_header, newLine: true, sort: true)
+            ch_multiqc_files = ch_multiqc_files.mix(ch_sex_table)
+        }
     }
 
     if (!skip_mosdepth) {

@@ -13,7 +13,7 @@ The pipeline is built using [Nextflow](https://www.nextflow.io/) and processes d
 - [Alignment](#alignment) - sorted, indexed BAM per sample
 - [fastplong](#fastplong) - read trimming and filtering
 - [Modification tag repair](#modification-tag-repair) - MM/ML/MN tags of trimmed reads
-- [Alignment QC](#alignment-qc) - cramino, mosdepth and modification tag check
+- [Alignment QC](#alignment-qc) - cramino, sex check, mosdepth and modification tag check
 - [Reference](#reference) - minimap2 index (only with `--save_reference`)
 - [MultiQC](#multiqc) - Aggregate report describing results and QC from the whole pipeline
 - [Pipeline information](#pipeline-information) - Report metrics generated during the workflow execution
@@ -26,10 +26,13 @@ The pipeline is built using [Nextflow](https://www.nextflow.io/) and processes d
 - `alignment/`
   - `<sample>.bam`: reads aligned with minimap2 and sorted by coordinate.
   - `<sample>.bam.bai`: BAM index.
+  - or, with `--output_format cram`: `<sample>.cram` and `<sample>.cram.crai`.
 
 </details>
 
 All input files of a sample are merged into one BAM with one read group (`ID` and `SM` = sample). minimap2 runs with `-x lr:hq` (`--minimap2_preset`), `-y` (copy the read tags kept by `--keep_tags`, by default MM, ML and MN, into the BAM), `-Y` (soft-clip supplementary alignments, so their modification tags still match the sequence) and `--MD`. The BAMs can go straight into `modkit pileup`.
+
+With `--output_format cram` the alignments are published as CRAM instead (typically 40-60% smaller, with the same records and tags, including MM/ML/MN). Reading a CRAM needs the reference FASTA it was aligned to (e.g. `samtools view -T ref.fa`, `modkit pileup --ref ref.fa`), so keep that FASTA with the CRAMs.
 
 ### fastplong
 
@@ -63,7 +66,7 @@ fastplong trims the read sequence but not its MM/ML/MN tags, which then no longe
 <summary>Output files</summary>
 
 - `qc/cramino/`
-  - `<sample>.txt`: read count, yield, read N50 and length, identity and mean coverage.
+  - `<sample>.txt`: read count, yield, read N50 and length, identity and mean coverage, and (DNA) the normalised read count per chromosome used for the sex check.
 - `qc/modtag_check/`
   - `<sample>.modtag_check.tsv`: number of primary and supplementary records checked (first 100,000 of each), how many have an MN tag, and how many have MN different from the sequence length (should be 0).
 - `qc/mosdepth/`
@@ -72,7 +75,9 @@ fastplong trims the read sequence but not its MM/ML/MN tags, which then no longe
 
 </details>
 
-[cramino](https://github.com/wdecoster/cramino) summarises the reads and alignments of each BAM; the main numbers are in a MultiQC table. [mosdepth](https://github.com/brentp/mosdepth) (`-n --fast-mode`) measures coverage. The modification tag check confirms that the MM/ML tags in the final BAM describe the stored sequences (MN equal to the sequence length); a mismatch is also reported as a warning in the Nextflow log. Skipped with `--skip_cramino` / `--skip_mosdepth` / `--skip_modtag_check`. For `--mode cdna` / `direct_rna`, cramino runs with `--spliced` and mosdepth is skipped; the tag check is skipped for cDNA.
+[cramino](https://github.com/wdecoster/cramino) summarises the reads and alignments of each BAM; the main numbers are in a MultiQC table. [mosdepth](https://github.com/brentp/mosdepth) (`-n --fast-mode`) measures coverage. **Sex check** (DNA only): from the cramino per-chromosome read counts (`--karyotype`), the read density of chrX and chrY is divided by that of the median autosome. A female sample (XX) gives about 1.0 for chrX and 0 for chrY; a male sample (XY) about 0.5 for chrX and 0.3-0.5 for chrY (much of chrY cannot be mapped uniquely). The MultiQC table shows both ratios and the inferred sex (XX, XY, X0 for one X and no Y, or unclear). Tumours and cell lines are often aneuploid or have lost chrY, so use it as a guide, for example to spot sample swaps against the expected sex. It needs a human reference with chr1-22 and chrX (with or without the `chr` prefix); otherwise it reports NA.
+
+The modification tag check confirms that the MM/ML tags in the final BAM describe the stored sequences (MN equal to the sequence length); a mismatch is also reported as a warning in the Nextflow log. Skipped with `--skip_cramino` / `--skip_mosdepth` / `--skip_modtag_check`. For `--mode cdna` / `direct_rna`, cramino runs with `--spliced` and mosdepth is skipped; the tag check is skipped for cDNA.
 
 ### Reference
 

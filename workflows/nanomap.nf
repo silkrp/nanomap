@@ -12,6 +12,7 @@ include { RESCUE_UNREPAIRED      } from '../modules/local/rescue_unrepaired/main
 include { GTF2BED                } from '../modules/local/gtf2bed/main'
 include { MINIMAP2_INDEX         } from '../modules/nf-core/minimap2/index/main'
 include { MINIMAP2_ALIGN         } from '../modules/nf-core/minimap2/align/main'
+include { SAMTOOLS_VIEW as BAM_TO_CRAM } from '../modules/nf-core/samtools/view/main'
 include { MULTIQC                } from '../modules/nf-core/multiqc/main'
 include { BAM_QC                 } from '../subworkflows/local/bam_qc/main'
 include { paramsSummaryMap       } from 'plugin/nf-schema'
@@ -126,6 +127,22 @@ workflow NANOMAP {
     def ch_bam = MINIMAP2_ALIGN.out.bam.join(MINIMAP2_ALIGN.out.index, failOnMismatch: true, failOnDuplicate: true)
 
     //
+    // MODULE: Convert to CRAM (--output_format cram). QC below still reads the BAM in the work dir;
+    // only the CRAM is published. Reading the CRAM later needs the same reference FASTA.
+    //
+    def ch_alignment = ch_bam
+    if (params.output_format == 'cram') {
+        BAM_TO_CRAM(
+            ch_bam,
+            ch_fasta.map { meta, fa -> [meta, fa, []] },
+            [[:], []],
+            [[:], []],
+            'crai'
+        )
+        ch_alignment = BAM_TO_CRAM.out.cram.join(BAM_TO_CRAM.out.crai, failOnMismatch: true, failOnDuplicate: true)
+    }
+
+    //
     // SUBWORKFLOW: Alignment QC (cramino, mosdepth, modification tag check)
     //
     def keep_tags = params.keep_tags.tokenize(',')*.trim()
@@ -134,6 +151,7 @@ workflow NANOMAP {
         params.skip_cramino,
         params.skip_mosdepth || params.mode != 'dna',  // genome coverage is not meaningful for RNA
         params.skip_modtag_check || params.mode == 'cdna' || !(keep_tags.contains('*') || keep_tags.contains('MM')),
+        params.mode == 'dna',  // sex check: RNA read counts reflect expression, not copy number
     )
     ch_multiqc_files = ch_multiqc_files.mix(BAM_QC.out.multiqc_files)
 
@@ -194,7 +212,7 @@ workflow NANOMAP {
     )
 
     emit:
-    bam            = ch_bam                                                            // channel: [ meta, bam, bai ]
+    alignment      = ch_alignment                                                      // channel: [ meta, bam/cram, bai/crai ] (published)
     multiqc_report = MULTIQC.out.report.map { _meta, report -> [report] }.toList() // channel: /path/to/multiqc_report.html
     versions       = ch_versions                                                       // channel: [ path(versions.yml) ]
 }
