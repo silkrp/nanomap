@@ -3,9 +3,9 @@
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## v2.0.0dev - [unreleased<!-- TODO nf-core: replace with date on release -->]
+## v1.0.0dev - [unreleased<!-- TODO nf-core: replace with date on release -->]
 
-Rebuild of nanomap (v1, now `nanomap_old`) on the nf-core template 4.2.2.
+Rebuild of the earlier nanomap pipeline (now `nanomap_old`) on the nf-core template 4.2.2.
 
 ### `Added`
 
@@ -26,9 +26,9 @@ Rebuild of nanomap (v1, now `nanomap_old`) on the nf-core template 4.2.2.
 
 ### `Fixed`
 
-- Direct RNA settings (`-uf -k14`) are only used with `--mode direct_rna` (v1 applied them whenever `--direct_rna` was set, which nf-schema 2.3.0 read as true even for `--direct_rna false`).
+- Direct RNA settings (`-uf -k14`) are only used with `--mode direct_rna` (the old pipeline applied them whenever `--direct_rna` was set, which nf-schema 2.3.0 read as true even for `--direct_rna false`).
 - Only one RG tag per read: Dorado's RG tag is no longer copied alongside the one minimap2 adds.
-- MM/ML/MN tags of reads trimmed by fastplong no longer describe the untrimmed read (modkit panics / wrong calls in v1).
+- MM/ML/MN tags of reads trimmed by fastplong no longer describe the untrimmed read (modkit panics / wrong calls with the old pipeline).
 - Supplementary alignments are soft-clipped (`-Y`), so their MM/ML tags still match SEQ.
 
 ### `Dependencies`

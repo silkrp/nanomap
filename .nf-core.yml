@@ -32,7 +32,7 @@ template:
   name: nanomap
   description: "A basic pipeline for ONT long-read alignment and QC. "
   author: Ryan Silk
-  version: 2.0.0dev
+  version: 1.0.0dev
   force: true
   outdir: .
   skip_features:
