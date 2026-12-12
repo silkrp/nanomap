@@ -10,7 +10,10 @@
             "type": "object",
             "fa_icon": "fas fa-terminal",
             "description": "Define where the pipeline should find input data and save output data.",
-            "required": ["input", "outdir"],
+            "required": [
+                "input",
+                "outdir"
+            ],
             "properties": {
                 "input": {
                     "type": "string",
@@ -19,7 +22,7 @@
                     "schema": "assets/schema_input.json",
                     "mimetype": "text/csv",
                     "pattern": "^\\S+\\.csv$",
-                    "description": "Path to comma-separated file containing information about the samples in the experiment.",
+                    "description": "Path to a CSV samplesheet with columns sample,reads (one row per FASTQ.gz or unaligned BAM; rows with the same sample are merged).",
                     "help_text": "You will need to create a design file with information about the samples in your experiment before running the pipeline. Use this parameter to specify its location. It has to be a comma-separated file with 3 columns, and a header row.",
                     "fa_icon": "fas fa-file-csv"
                 },
@@ -40,6 +43,13 @@
                     "type": "string",
                     "description": "MultiQC report title. Printed as page header, used for filename if not otherwise specified.",
                     "fa_icon": "fas fa-file-signature"
+                },
+                "keep_tags": {
+                    "type": "string",
+                    "default": "MM,ML,MN",
+                    "fa_icon": "fas fa-tags",
+                    "description": "Read-header tags to keep from the input reads (comma-separated), or '*' to keep all.",
+                    "help_text": "Dorado writes several tags into each read header. Only these are kept, and minimap2 (-y) copies them into the BAM. The default keeps the base-modification tags (MM, ML, MN). Keeping all tags ('*') also keeps Dorado's own RG tag, which duplicates the read group minimap2 adds, and the large move table (mv)."
                 }
             }
         },
@@ -78,6 +88,21 @@
                     "fa_icon": "fas fa-ban",
                     "hidden": true,
                     "default": "s3://ngi-igenomes/igenomes/"
+                },
+                "minimap2_index": {
+                    "type": "string",
+                    "format": "file-path",
+                    "exists": true,
+                    "pattern": "^\\S+\\.mmi$",
+                    "fa_icon": "fas fa-database",
+                    "description": "Prebuilt minimap2 index (.mmi) for the reference, to skip building it.",
+                    "help_text": "Must be built with the same preset as --minimap2_preset (minimap2 -x <preset> -d ref.mmi ref.fa): the index fixes k-mer and window size. --fasta / --genome is still required."
+                },
+                "save_reference": {
+                    "type": "boolean",
+                    "default": false,
+                    "fa_icon": "fas fa-save",
+                    "description": "Save the minimap2 index built by the pipeline (to reuse with --minimap2_index)."
                 }
             }
         },
@@ -148,7 +173,14 @@
                     "description": "Method used to save pipeline results to output directory.",
                     "help_text": "The Nextflow `publishDir` option specifies which intermediate files should be saved to the output directory. This option tells the pipeline what method should be used to move these files. See [Nextflow docs](https://www.nextflow.io/docs/latest/process.html#publishdir) for details.",
                     "fa_icon": "fas fa-copy",
-                    "enum": ["symlink", "rellink", "link", "copy", "copyNoFollow", "move"],
+                    "enum": [
+                        "symlink",
+                        "rellink",
+                        "link",
+                        "copy",
+                        "copyNoFollow",
+                        "move"
+                    ],
                     "hidden": true
                 },
                 "email_on_fail": {
@@ -218,7 +250,10 @@
                     "hidden": true
                 },
                 "help": {
-                    "type": ["boolean", "string"],
+                    "type": [
+                        "boolean",
+                        "string"
+                    ],
                     "description": "Display the help message."
                 },
                 "help_full": {
@@ -230,6 +265,40 @@
                     "description": "Display hidden parameters in the help message (only works when --help or --help_full are provided)."
                 }
             }
+        },
+        "read_processing_options": {
+            "title": "Read processing options",
+            "type": "object",
+            "fa_icon": "fas fa-cut",
+            "description": "Read trimming and filtering.",
+            "properties": {
+                "skip_fastplong": {
+                    "type": "boolean",
+                    "default": false,
+                    "fa_icon": "fas fa-forward",
+                    "description": "Skip fastplong read trimming / filtering (reads are aligned as they are)."
+                }
+            }
+        },
+        "alignment_options": {
+            "title": "Alignment options",
+            "type": "object",
+            "fa_icon": "fas fa-align-center",
+            "description": "minimap2 alignment.",
+            "properties": {
+                "minimap2_preset": {
+                    "type": "string",
+                    "default": "lr:hq",
+                    "fa_icon": "fas fa-sliders-h",
+                    "enum": [
+                        "lr:hq",
+                        "map-ont",
+                        "lr:hqae"
+                    ],
+                    "description": "minimap2 preset (-x) for DNA reads, used for both the index and the alignment.",
+                    "help_text": "lr:hq is recommended by minimap2 (>= 2.27) for high-accuracy ONT reads (R10.4.1, Dorado sup/hac). map-ont is the older ONT preset."
+                }
+            }
         }
     },
     "allOf": [
@@ -238,6 +307,12 @@
         },
         {
             "$ref": "#/$defs/reference_genome_options"
+        },
+        {
+            "$ref": "#/$defs/read_processing_options"
+        },
+        {
+            "$ref": "#/$defs/alignment_options"
         },
         {
             "$ref": "#/$defs/institutional_config_options"

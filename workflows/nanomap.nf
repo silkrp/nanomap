@@ -3,7 +3,10 @@
     IMPORT MODULES / SUBWORKFLOWS / FUNCTIONS
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 */
-include { FASTQC                 } from '../modules/nf-core/fastqc/main'
+include { PREPARE_READS          } from '../modules/local/prepare_reads/main'
+include { FASTPLONG              } from '../modules/nf-core/fastplong/main'
+include { MINIMAP2_INDEX         } from '../modules/nf-core/minimap2/index/main'
+include { MINIMAP2_ALIGN         } from '../modules/nf-core/minimap2/align/main'
 include { MULTIQC                } from '../modules/nf-core/multiqc/main'
 include { paramsSummaryMap       } from 'plugin/nf-schema'
 include { paramsSummaryMultiqc   } from '../subworkflows/nf-core/utils_nfcore_pipeline'
@@ -19,7 +22,9 @@ include { methodsDescriptionText } from '../subworkflows/local/utils_nfcore_nano
 workflow NANOMAP {
 
     take:
-    ch_samplesheet // channel: samplesheet read in from --input
+    ch_samplesheet // channel: [ meta, [ reads ] ] - FASTQ.gz and/or unaligned BAM, one or more per sample
+    fasta          // string: reference FASTA
+    minimap2_index // string: optional prebuilt minimap2 index (.mmi)
     multiqc_config
     multiqc_logo
     multiqc_methods_description
@@ -29,11 +34,40 @@ workflow NANOMAP {
 
     def ch_versions = channel.empty()
     def ch_multiqc_files = channel.empty()
+
     //
-    // MODULE: Run FastQC
+    // MODULE: Merge each sample's input files into one FASTQ, keeping only the wanted header tags
     //
-    FASTQC(ch_samplesheet)
-    ch_multiqc_files = ch_multiqc_files.mix(FASTQC.out.zip.map{ _meta, file -> file })
+    PREPARE_READS(ch_samplesheet, params.keep_tags)
+    def ch_reads = PREPARE_READS.out.reads
+
+    //
+    // MODULE: Read trimming / filtering + read QC
+    //
+    if (!params.skip_fastplong) {
+        FASTPLONG(ch_reads, [], false, false)
+        ch_reads = FASTPLONG.out.reads
+        ch_multiqc_files = ch_multiqc_files.mix(FASTPLONG.out.json.map { _meta, json -> json })
+    }
+
+    //
+    // Reference and minimap2 index
+    //
+    def ch_fasta = channel.value([[id: file(fasta).simpleName], file(fasta, checkIfExists: true)])
+    def ch_index
+    if (minimap2_index) {
+        ch_index = channel.value([[id: file(minimap2_index).simpleName], file(minimap2_index, checkIfExists: true)])
+    } else {
+        // Built with the same preset as the alignment: a prebuilt index fixes k/w for minimap2
+        MINIMAP2_INDEX(ch_fasta)
+        ch_index = MINIMAP2_INDEX.out.index.collect()
+    }
+
+    //
+    // MODULE: Align with minimap2 (-y keeps the modification tags; options in conf/modules.config)
+    //
+    MINIMAP2_ALIGN(ch_reads, ch_index, true, 'bai', false, false)
+    def ch_bam = MINIMAP2_ALIGN.out.bam.join(MINIMAP2_ALIGN.out.index, failOnMismatch: true, failOnDuplicate: true)
 
     //
     // Collate and save software versions
@@ -90,8 +124,11 @@ workflow NANOMAP {
             ]
         }
     )
-    emit:multiqc_report = MULTIQC.out.report.map { _meta, report -> [report] }.toList() // channel: /path/to/multiqc_report.html
-    versions       = ch_versions                 // channel: [ path(versions.yml) ]
+
+    emit:
+    bam            = ch_bam                                                            // channel: [ meta, bam, bai ]
+    multiqc_report = MULTIQC.out.report.map { _meta, report -> [report] }.toList() // channel: /path/to/multiqc_report.html
+    versions       = ch_versions                                                       // channel: [ path(versions.yml) ]
 }
 
 /*
