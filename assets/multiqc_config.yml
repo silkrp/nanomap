@@ -24,6 +24,7 @@ module_order:
 custom_content:
   order:
     - modtag_repair
+    - modtag_check
     - cramino
 
 # fastplong reports are titled "<sample>_fastplong_report"

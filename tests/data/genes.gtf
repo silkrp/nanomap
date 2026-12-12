@@ -1,0 +1,12 @@
+chrB	test	transcript	1001	8800	.	+	.	gene_id "GENE1"; transcript_id "GENE1.1";
+chrB	test	exon	1001	1500	.	+	.	gene_id "GENE1"; transcript_id "GENE1.1";
+chrB	test	exon	4001	4400	.	+	.	gene_id "GENE1"; transcript_id "GENE1.1";
+chrB	test	exon	8001	8800	.	+	.	gene_id "GENE1"; transcript_id "GENE1.1";
+chrB	test	transcript	12001	20700	.	-	.	gene_id "GENE2"; transcript_id "GENE2.1";
+chrB	test	exon	12001	12600	.	-	.	gene_id "GENE2"; transcript_id "GENE2.1";
+chrB	test	exon	15001	15300	.	-	.	gene_id "GENE2"; transcript_id "GENE2.1";
+chrB	test	exon	17001	17200	.	-	.	gene_id "GENE2"; transcript_id "GENE2.1";
+chrB	test	exon	20001	20700	.	-	.	gene_id "GENE2"; transcript_id "GENE2.1";
+chrB	test	transcript	26001	30500	.	+	.	gene_id "GENE3"; transcript_id "GENE3.1";
+chrB	test	exon	26001	26900	.	+	.	gene_id "GENE3"; transcript_id "GENE3.1";
+chrB	test	exon	30001	30500	.	+	.	gene_id "GENE3"; transcript_id "GENE3.1";

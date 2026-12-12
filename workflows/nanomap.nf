@@ -9,6 +9,7 @@ include { NAMESORT_READS as NAMESORT_UNTRIMMED } from '../modules/local/namesort
 include { NAMESORT_READS as NAMESORT_TRIMMED   } from '../modules/local/namesort_reads/main'
 include { MODKIT_REPAIR          } from '../modules/nf-core/modkit/repair/main'
 include { RESCUE_UNREPAIRED      } from '../modules/local/rescue_unrepaired/main'
+include { GTF2BED                } from '../modules/local/gtf2bed/main'
 include { MINIMAP2_INDEX         } from '../modules/nf-core/minimap2/index/main'
 include { MINIMAP2_ALIGN         } from '../modules/nf-core/minimap2/align/main'
 include { MULTIQC                } from '../modules/nf-core/multiqc/main'
@@ -29,6 +30,8 @@ workflow NANOMAP {
     take:
     ch_samplesheet // channel: [ meta, [ reads ] ] - FASTQ.gz and/or unaligned BAM, one or more per sample
     fasta          // string: reference FASTA
+    gtf            // string: optional gene annotation (spliced alignment)
+    junc_bed       // string: optional BED12 of annotated junctions (spliced alignment)
     minimap2_index // string: optional prebuilt minimap2 index (.mmi)
     multiqc_config
     multiqc_logo
@@ -58,8 +61,9 @@ workflow NANOMAP {
         // they were, so they no longer match the read (modkit then fails or calls the wrong bases).
         // modkit repair projects the tags of the untrimmed read onto the trimmed one.
         //
-        def keep_tags = params.keep_tags.tokenize(',')*.trim()
-        if (!params.skip_modtag_repair && (keep_tags.contains('*') || keep_tags.contains('MM'))) {
+        // (not for cDNA: reverse transcription loses the modifications, so there are no MM/ML tags)
+        def tags_kept = params.keep_tags.tokenize(',')*.trim()
+        if (!params.skip_modtag_repair && params.mode != 'cdna' && (tags_kept.contains('*') || tags_kept.contains('MM'))) {
             NAMESORT_UNTRIMMED(PREPARE_READS.out.reads)
             NAMESORT_TRIMMED(FASTPLONG.out.reads)
             def ch_repair_in = NAMESORT_UNTRIMMED.out.bam
@@ -102,16 +106,35 @@ workflow NANOMAP {
     }
 
     //
+    // Annotated junctions for spliced alignment (RNA modes only)
+    //
+    def ch_junc_bed = channel.value([])
+    if (params.mode != 'dna') {
+        if (junc_bed) {
+            ch_junc_bed = channel.value(file(junc_bed, checkIfExists: true))
+        } else if (gtf) {
+            GTF2BED(file(gtf, checkIfExists: true))
+            ch_junc_bed = GTF2BED.out.bed.collect()
+        }
+    }
+
+    //
     // MODULE: Align with minimap2 (-y keeps the modification tags; options in conf/modules.config).
     // Input is FASTQ.gz, or the repaired unaligned BAM (converted with samtools fastq -T '*').
     //
-    MINIMAP2_ALIGN(ch_reads, ch_index, true, 'bai', false, false)
+    MINIMAP2_ALIGN(ch_reads, ch_index, ch_junc_bed, true, 'bai', false, false)
     def ch_bam = MINIMAP2_ALIGN.out.bam.join(MINIMAP2_ALIGN.out.index, failOnMismatch: true, failOnDuplicate: true)
 
     //
-    // SUBWORKFLOW: Alignment QC (cramino, mosdepth)
+    // SUBWORKFLOW: Alignment QC (cramino, mosdepth, modification tag check)
     //
-    BAM_QC(ch_bam, params.skip_cramino, params.skip_mosdepth)
+    def keep_tags = params.keep_tags.tokenize(',')*.trim()
+    BAM_QC(
+        ch_bam,
+        params.skip_cramino,
+        params.skip_mosdepth || params.mode != 'dna',  // genome coverage is not meaningful for RNA
+        params.skip_modtag_check || params.mode == 'cdna' || !(keep_tags.contains('*') || keep_tags.contains('MM')),
+    )
     ch_multiqc_files = ch_multiqc_files.mix(BAM_QC.out.multiqc_files)
 
     //

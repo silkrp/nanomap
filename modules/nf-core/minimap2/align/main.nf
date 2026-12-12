@@ -14,6 +14,7 @@ process MINIMAP2_ALIGN {
     input:
     tuple val(meta), path(reads)
     tuple val(meta2), path(reference)
+    path junc_bed       // silkrp/nanomap patch: optional BED12 of annotated junctions (spliced alignment)
     val bam_format
     val bam_index_extension
     val cigar_paf_format
@@ -41,11 +42,13 @@ process MINIMAP2_ALIGN {
     def bam_input = "${reads.extension}".matches('sam|bam|cram')
     def samtools_reset_fastq = bam_input ? "samtools reset --threads ${task.cpus-1} $args3 $reads | samtools fastq --threads ${task.cpus-1} $args4 |" : ''
     def query = bam_input ? "-" : reads
+    def junctions = junc_bed ? "--junc-bed ${junc_bed}" : ''
     def target = reference ?: (bam_input ? error("Error: minimap2/align BAM input mode requires reference") : reads)
     """
     $samtools_reset_fastq \\
     minimap2 \\
         ${args} \\
+        ${junctions} \\
         -t ${task.cpus} \\
         ${target} \\
         ${query} \\

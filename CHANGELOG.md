@@ -18,10 +18,15 @@ Rebuild of nanomap (v1, now `nanomap_old`) on the nf-core template 4.2.2.
 - Alignment QC: cramino (reads, yield, N50, identity, coverage; MultiQC table) and mosdepth (`-n --fast-mode`); `--skip_cramino`, `--skip_mosdepth`.
 - MultiQC: fastplong, modification tag repair, cramino and mosdepth sections, in pipeline order.
 - Documentation (README, usage, output, citations).
+- `--mode dna|cdna|direct_rna`: spliced alignment for RNA (`-x splice:hq`, or `-x splice -uf -k14` for direct RNA) with annotated junctions from `--gtf` (`paftools.js gff2bed`) or `--junc_bed` (minimap2/align module patched with a junction BED input); cramino `--spliced`; mosdepth skipped for RNA; tag repair skipped for cDNA.
+- `--secondary=no` by default (`--keep_secondary` to keep secondary alignments).
+- Modification tag check on the final BAMs (MN equal to sequence length; MultiQC table and log warning); `--skip_modtag_check`.
+- `test_rna` profile (3 spliced test genes, GTF and cDNA reads).
 - Small local test dataset (`tests/data/`, made by `make_test_data.sh`).
 
 ### `Fixed`
 
+- Direct RNA settings (`-uf -k14`) are only used with `--mode direct_rna` (v1 applied them whenever `--direct_rna` was set, which nf-schema 2.3.0 read as true even for `--direct_rna false`).
 - Only one RG tag per read: Dorado's RG tag is no longer copied alongside the one minimap2 adds.
 - MM/ML/MN tags of reads trimmed by fastplong no longer describe the untrimmed read (modkit panics / wrong calls in v1).
 - Supplementary alignments are soft-clipped (`-Y`), so their MM/ML tags still match SEQ.

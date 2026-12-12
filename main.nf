@@ -26,6 +26,8 @@ include { getGenomeAttribute      } from './subworkflows/local/utils_nfcore_nano
 
 // Reference FASTA: --fasta, or from igenomes.config using --genome
 params.fasta = getGenomeAttribute('fasta')
+// Gene annotation for spliced alignment (--mode cdna / direct_rna): --gtf, or from --genome
+params.gtf   = getGenomeAttribute('gtf')
 
 /*
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -49,6 +51,8 @@ workflow SILKRP_NANOMAP {
     NANOMAP (
         samplesheet,
         params.fasta,
+        params.gtf,
+        params.junc_bed,
         params.minimap2_index,
         params.multiqc_config,
         params.multiqc_logo,

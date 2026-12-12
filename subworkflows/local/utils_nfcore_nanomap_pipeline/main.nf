@@ -164,6 +164,12 @@ def validateInputParameters() {
     if (!params.fasta) {
         error("A reference genome is required: use --fasta <genome.fa> or --genome <igenomes key>.")
     }
+    if (params.mode != 'dna' && !params.junc_bed && !params.gtf) {
+        log.warn("--mode ${params.mode} without --gtf or --junc_bed: spliced alignment will not use annotated junctions.")
+    }
+    if (params.minimap2_index) {
+        log.warn("Using the prebuilt minimap2 index ${params.minimap2_index}: it must have been built with the preset used for --mode ${params.mode} (see docs/usage.md).")
+    }
 }
 
 //

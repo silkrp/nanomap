@@ -26,6 +26,18 @@
                     "help_text": "You will need to create a design file with information about the samples in your experiment before running the pipeline. Use this parameter to specify its location. It has to be a comma-separated file with 3 columns, and a header row.",
                     "fa_icon": "fas fa-file-csv"
                 },
+                "mode": {
+                    "type": "string",
+                    "default": "dna",
+                    "enum": [
+                        "dna",
+                        "cdna",
+                        "direct_rna"
+                    ],
+                    "fa_icon": "fas fa-dna",
+                    "description": "Type of reads: genomic DNA, cDNA, or direct RNA.",
+                    "help_text": "Sets the minimap2 alignment: dna uses -x lr:hq; cdna uses spliced alignment (-x splice:hq); direct_rna uses -x splice -uf -k14 (forward strand, smaller k-mer for the higher error rate). The RNA modes use annotated junctions from --gtf / --junc_bed, run cramino with --spliced and skip mosdepth."
+                },
                 "outdir": {
                     "type": "string",
                     "format": "directory-path",
@@ -103,6 +115,24 @@
                     "default": false,
                     "fa_icon": "fas fa-save",
                     "description": "Save the minimap2 index built by the pipeline (to reuse with --minimap2_index)."
+                },
+                "gtf": {
+                    "type": "string",
+                    "format": "file-path",
+                    "exists": true,
+                    "pattern": "^\\S+\\.gtf(\\.gz)?$",
+                    "mimetype": "text/plain",
+                    "fa_icon": "fas fa-code-branch",
+                    "description": "Gene annotation (GTF) for spliced alignment (--mode cdna / direct_rna).",
+                    "help_text": "Converted to a BED12 of annotated junctions (paftools.js gff2bed) for minimap2 --junc-bed. Not used with --mode dna. Taken from --genome when not given."
+                },
+                "junc_bed": {
+                    "type": "string",
+                    "format": "file-path",
+                    "exists": true,
+                    "pattern": "^\\S+\\.bed$",
+                    "fa_icon": "fas fa-code-branch",
+                    "description": "BED12 of annotated junctions for minimap2 --junc-bed (instead of --gtf)."
                 }
             }
         },
@@ -295,15 +325,23 @@
             "properties": {
                 "minimap2_preset": {
                     "type": "string",
-                    "default": "lr:hq",
-                    "fa_icon": "fas fa-sliders-h",
                     "enum": [
                         "lr:hq",
                         "map-ont",
-                        "lr:hqae"
+                        "lr:hqae",
+                        "splice",
+                        "splice:hq"
                     ],
-                    "description": "minimap2 preset (-x) for DNA reads, used for both the index and the alignment.",
-                    "help_text": "lr:hq is recommended by minimap2 (>= 2.27) for high-accuracy ONT reads (R10.4.1, Dorado sup/hac). map-ont is the older ONT preset."
+                    "fa_icon": "fas fa-sliders-h",
+                    "description": "minimap2 preset (-x), used for both the index and the alignment. Default: lr:hq (dna), splice:hq (cdna), splice (direct_rna).",
+                    "help_text": "lr:hq is recommended by minimap2 (>= 2.27) for high-accuracy ONT reads (R10.4.1, Dorado sup/hac); map-ont is the older ONT preset. For RNA, splice:hq suits accurate cDNA reads and splice noisier reads. --mode direct_rna always adds -uf -k14."
+                },
+                "keep_secondary": {
+                    "type": "boolean",
+                    "default": false,
+                    "fa_icon": "fas fa-clone",
+                    "description": "Keep secondary alignments (by default minimap2 runs with --secondary=no).",
+                    "help_text": "Secondary alignments have no sequence (SEQ '*') but keep the MM/ML tags, which some tools do not handle, and are not used for variant, copy-number or methylation calling."
                 }
             }
         },
@@ -323,7 +361,13 @@
                     "type": "boolean",
                     "default": false,
                     "fa_icon": "fas fa-forward",
-                    "description": "Skip mosdepth (genome coverage)."
+                    "description": "Skip mosdepth (genome coverage). Always skipped for --mode cdna / direct_rna."
+                },
+                "skip_modtag_check": {
+                    "type": "boolean",
+                    "default": false,
+                    "fa_icon": "fas fa-forward",
+                    "description": "Skip the check that the MM/ML/MN tags match the aligned reads (MN equal to the read length, first 100,000 primary and supplementary records)."
                 }
             }
         }

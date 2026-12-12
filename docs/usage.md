@@ -40,6 +40,37 @@ After fastplong trimming, the tags are repaired with `modkit repair` so that the
 
 Give the reference with `--fasta` (or `--genome` with iGenomes). The minimap2 index is built with the same preset as the alignment (`--minimap2_preset`, default `lr:hq`). To save time on later runs, save it with `--save_reference` and pass it back with `--minimap2_index`. A prebuilt index must have been made with the same preset (`minimap2 -x lr:hq -d ref.mmi ref.fa`).
 
+### RNA (`--mode`)
+
+`--mode` sets how the reads are aligned:
+
+| `--mode`        | Reads                       | minimap2                         | QC                                     |
+| --------------- | --------------------------- | -------------------------------- | -------------------------------------- |
+| `dna` (default) | genomic DNA                 | `-x lr:hq`                       | cramino, mosdepth, tag check           |
+| `cdna`          | cDNA (either strand)        | `-x splice:hq`                   | cramino `--spliced`                    |
+| `direct_rna`    | direct RNA (sense strand)   | `-x splice -uf -k14`             | cramino `--spliced`, tag check         |
+
+The RNA modes use annotated splice junctions (minimap2 `--junc-bed`) from `--gtf` (or the GTF of `--genome`), or from a BED12 given with `--junc_bed`. mosdepth is skipped (genome coverage is not meaningful for RNA). cDNA has no modification calls, so the tag repair and check are skipped for `--mode cdna`; direct RNA keeps its modification tags (e.g. m6A) like DNA.
+
+To find out which kind of reads you have, look at the basecalling model in a read's RG tag (`zcat reads.fastq.gz | head -1`): `rna004_...` models are direct RNA; cDNA is basecalled with a DNA model (`dna_r10.4.1_...`).
+
+The minimap2 index depends on the mode (`--minimap2_preset`, and `-k14` for direct RNA), so a prebuilt `--minimap2_index` must have been built for the same mode.
+
+### Secondary alignments
+
+minimap2 runs with `--secondary=no`: secondary alignments have no sequence but keep the MM/ML tags, and are not used for variant, copy-number or methylation calling. Use `--keep_secondary` to keep them.
+
+## Running on Eddie
+
+`run_nanomap.sh` (next to the pipeline checkout) runs the pipeline on Eddie with `eddie.config` (SGE, Singularity, resources for whole-genome samples):
+
+```bash
+./run_nanomap.sh samplesheet.csv
+./run_nanomap.sh samplesheet_rna.csv --mode direct_rna
+```
+
+It uses `--genome GRCh38` from the Eddie iGenomes copy (`--igenomes_base` must be given on the command line: it does not change the `--genome` paths when set in a `-c` config file), publishes outputs as hard links (`--publish_dir_mode link`) so the BAMs are not stored twice, and always resumes. A sample needs several times its read size in `work/` while it runs; delete `work/` after a successful run.
+
 ## Running the pipeline
 
 The typical command for running the pipeline is as follows:

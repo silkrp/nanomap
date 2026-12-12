@@ -37,6 +37,13 @@ input:
         description: |
           Reference database in FASTA format.
         ontologies: []
+  - junc_bed:
+      type: file
+      description: |
+        Optional BED12 of annotated junctions for spliced alignment
+        (minimap2 --junc-bed). silkrp/nanomap patch.
+      pattern: "*.bed"
+      ontologies: []
   - bam_format:
       type: boolean
       description: Specify that output should be in BAM format

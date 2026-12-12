@@ -14,13 +14,13 @@
 
 ## Introduction
 
-**silkrp/nanomap** aligns Oxford Nanopore DNA reads to a reference genome and keeps their base-modification (methylation) calls. It takes Dorado FASTQ.gz files or unaligned BAMs (several per sample are merged), trims them with fastplong, repairs the MM/ML/MN modification tags of the trimmed reads with modkit, aligns with minimap2 and produces sorted, indexed BAMs ready for `modkit pileup`, together with a MultiQC report.
+**silkrp/nanomap** aligns Oxford Nanopore DNA reads (or cDNA / direct RNA reads with `--mode`) to a reference genome and keeps their base-modification (methylation) calls. It takes Dorado FASTQ.gz files or unaligned BAMs (several per sample are merged), trims them with fastplong, repairs the MM/ML/MN modification tags of the trimmed reads with modkit, aligns with minimap2 and produces sorted, indexed BAMs ready for `modkit pileup`, together with a MultiQC report.
 
 1. Merge each sample's input files and keep only the wanted read tags (`samtools`)
 2. Read trimming and filtering ([`fastplong`](https://github.com/OpenGene/fastplong))
 3. Repair the modification tags of trimmed reads ([`modkit repair`](https://github.com/nanoporetech/modkit))
-4. Alignment ([`minimap2`](https://github.com/lh3/minimap2), `-x lr:hq -y -Y`)
-5. Alignment QC ([`cramino`](https://github.com/wdecoster/cramino), [`mosdepth`](https://github.com/brentp/mosdepth))
+4. Alignment ([`minimap2`](https://github.com/lh3/minimap2): `-x lr:hq -y -Y` for DNA; spliced alignment with annotated junctions for RNA)
+5. Alignment QC ([`cramino`](https://github.com/wdecoster/cramino), [`mosdepth`](https://github.com/brentp/mosdepth), modification tag check)
 6. QC report ([`MultiQC`](http://multiqc.info/))
 
 ## Usage

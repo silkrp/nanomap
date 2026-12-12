@@ -6,6 +6,8 @@ Make the small test dataset in tests/data/ (deterministic).
   sample1.fastq.gz         Dorado-like FASTQ: header tags qs, RG, mv, MM, ML, MN
   sample2_run1.fastq.gz    as above (converted to sample2_run1.bam by make_test_data.sh)
   sample2_run2.fastq.gz    second run of sample 2
+  genes.gtf                3 multi-exon genes on chrB (for --mode cdna / direct_rna)
+  rna.fastq.gz             cDNA-like reads from those transcripts (both strands, no tags)
 
 Reads are reference substrings (either strand) with ~1% substitutions. Some reads start with
 an ONT adapter sequence (for fastplong to trim) and some are chimeric (two regions joined),
@@ -44,6 +46,20 @@ def mod_tags(seq):
 
 ref = {"chrA": "".join(random.choice("ACGT") for _ in range(60000)),
        "chrB": "".join(random.choice("ACGT") for _ in range(40000))}
+# genes on chrB: (strand, exons as 0-based half-open intervals); introns get GT..AG splice sites
+GENES = {
+    "GENE1": ("+", [(1000, 1500), (4000, 4400), (8000, 8800)]),
+    "GENE2": ("-", [(12000, 12600), (15000, 15300), (17000, 17200), (20000, 20700)]),
+    "GENE3": ("+", [(26000, 26900), (30000, 30500)]),
+}
+chrB = list(ref["chrB"])
+for strand, exons in GENES.values():
+    for (_, end), (start, _) in zip(exons, exons[1:]):
+        donor, acceptor = ("GT", "AG") if strand == "+" else ("CT", "AC")
+        chrB[end:end + 2] = donor
+        chrB[start - 2:start] = acceptor
+ref["chrB"] = "".join(chrB)
+
 with open("reference.fa", "w") as fh:
     for name, s in ref.items():
         fh.write(f">{name}\n")
@@ -78,3 +94,23 @@ def write_reads(path, prefix, n, run_id):
 write_reads("sample1.fastq.gz", "s1read", 300, "run1")
 write_reads("sample2_run1.fastq.gz", "s2r1read", 150, "run2")
 write_reads("sample2_run2.fastq.gz", "s2r2read", 150, "run3")
+
+
+with open("genes.gtf", "w") as fh:
+    for gene, (strand, exons) in GENES.items():
+        attrs = f'gene_id "{gene}"; transcript_id "{gene}.1";'
+        fh.write(f"chrB\ttest\ttranscript\t{exons[0][0] + 1}\t{exons[-1][1]}\t.\t{strand}\t.\t{attrs}\n")
+        for start, end in exons:
+            fh.write(f"chrB\ttest\texon\t{start + 1}\t{end}\t.\t{strand}\t.\t{attrs}\n")
+
+with gzip.open("rna.fastq.gz", "wt") as fh:
+    for i in range(200):
+        strand, exons = random.choice(list(GENES.values()))
+        tx = "".join(ref["chrB"][a:b] for a, b in exons)
+        if strand == "-":
+            tx = rc(tx)
+        seq = tx[random.randint(0, 150):]           # partial 5' ends, as in real reads
+        if random.random() < 0.5:                   # cDNA: either strand
+            seq = rc(seq)
+        seq = mutate(seq)
+        fh.write(f"@rnaread_{i:04d}\n{seq}\n+\n" + "".join(chr(33 + random.randint(15, 40)) for _ in seq) + "\n")

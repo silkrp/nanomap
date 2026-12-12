@@ -1,8 +1,10 @@
 //
-// Alignment QC: cramino (read / alignment summary) and mosdepth (coverage)
+// Alignment QC: cramino (read / alignment summary), mosdepth (coverage) and a check that the
+// modification tags match the aligned reads
 //
-include { CRAMINO  } from '../../../modules/nf-core/cramino/main'
-include { MOSDEPTH } from '../../../modules/nf-core/mosdepth/main'
+include { CRAMINO      } from '../../../modules/nf-core/cramino/main'
+include { MOSDEPTH     } from '../../../modules/nf-core/mosdepth/main'
+include { MODTAG_CHECK } from '../../../modules/local/modtag_check/main'
 
 // cramino text output keys (one "key<TAB>value" per line) -> MultiQC column names
 def craminoColumns() {
@@ -24,6 +26,7 @@ workflow BAM_QC {
     ch_bam        // channel: [ meta, bam, bai ]
     skip_cramino  // boolean
     skip_mosdepth // boolean
+    skip_modtag_check // boolean
 
     main:
     def ch_multiqc_files = channel.empty()
@@ -55,6 +58,28 @@ workflow BAM_QC {
         ch_multiqc_files = ch_multiqc_files
             .mix(MOSDEPTH.out.global_txt.map { _meta, txt -> txt })
             .mix(MOSDEPTH.out.summary_txt.map { _meta, txt -> txt })
+    }
+
+    if (!skip_modtag_check) {
+        MODTAG_CHECK(ch_bam)
+        def check_header = [
+            "# id: 'modtag_check'",
+            "# section_name: 'Modification tag check'",
+            "# description: 'MM/ML/MN tags of the aligned reads (first 100,000 primary and supplementary records). MN mismatch: records whose MN tag (read length the modification calls were made on) differs from the stored sequence length; should be 0.'",
+            "# plot_type: 'table'",
+            "Sample\tPrimary checked\tPrimary with MN\tPrimary MN mismatch\tSupplementary checked\tSupplementary with MN\tSupplementary MN mismatch",
+        ].join('\n')
+        def ch_check_rows = MODTAG_CHECK.out.stats.map { _meta, tsv -> tsv.readLines()[1] }
+        // warn in the log too: a mismatch means the methylation calls do not line up with the reads
+        ch_check_rows.subscribe { row ->
+            def f = row.split('\t')
+            if ((f[3] as long) > 0 || (f[6] as long) > 0) {
+                log.warn("${f[0]}: MM/ML/MN tags do not match the read sequence (MN mismatch: ${f[3]} primary, ${f[6]} supplementary records). Methylation calls from this BAM are unreliable.")
+            }
+        }
+        ch_multiqc_files = ch_multiqc_files.mix(
+            ch_check_rows.collectFile(name: 'modtag_check_mqc.tsv', seed: check_header, newLine: true, sort: true)
+        )
     }
 
     emit:

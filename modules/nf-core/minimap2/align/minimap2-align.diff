@@ -1,0 +1,49 @@
+Changes in component 'nf-core/minimap2/align'
+'modules/nf-core/minimap2/align/environment.yml' is unchanged
+Changes in 'minimap2/align/meta.yml':
+--- modules/nf-core/minimap2/align/meta.yml
++++ modules/nf-core/minimap2/align/meta.yml
+@@ -37,6 +37,13 @@
+         description: |
+           Reference database in FASTA format.
+         ontologies: []
++  - junc_bed:
++      type: file
++      description: |
++        Optional BED12 of annotated junctions for spliced alignment
++        (minimap2 --junc-bed). silkrp/nanomap patch.
++      pattern: "*.bed"
++      ontologies: []
+   - bam_format:
+       type: boolean
+       description: Specify that output should be in BAM format
+
+Changes in 'minimap2/align/main.nf':
+--- modules/nf-core/minimap2/align/main.nf
++++ modules/nf-core/minimap2/align/main.nf
+@@ -14,6 +14,7 @@
+     input:
+     tuple val(meta), path(reads)
+     tuple val(meta2), path(reference)
++    path junc_bed       // silkrp/nanomap patch: optional BED12 of annotated junctions (spliced alignment)
+     val bam_format
+     val bam_index_extension
+     val cigar_paf_format
+@@ -41,11 +42,13 @@
+     def bam_input = "${reads.extension}".matches('sam|bam|cram')
+     def samtools_reset_fastq = bam_input ? "samtools reset --threads ${task.cpus-1} $args3 $reads | samtools fastq --threads ${task.cpus-1} $args4 |" : ''
+     def query = bam_input ? "-" : reads
++    def junctions = junc_bed ? "--junc-bed ${junc_bed}" : ''
+     def target = reference ?: (bam_input ? error("Error: minimap2/align BAM input mode requires reference") : reads)
+     """
+     $samtools_reset_fastq \\
+     minimap2 \\
+         ${args} \\
++        ${junctions} \\
+         -t ${task.cpus} \\
+         ${target} \\
+         ${query} \\
+
+'modules/nf-core/minimap2/align/tests/main.nf.test.snap' is unchanged
+'modules/nf-core/minimap2/align/tests/main.nf.test' is unchanged
+************************************************************

@@ -13,7 +13,7 @@ The pipeline is built using [Nextflow](https://www.nextflow.io/) and processes d
 - [Alignment](#alignment) - sorted, indexed BAM per sample
 - [fastplong](#fastplong) - read trimming and filtering
 - [Modification tag repair](#modification-tag-repair) - MM/ML/MN tags of trimmed reads
-- [Alignment QC](#alignment-qc) - cramino and mosdepth
+- [Alignment QC](#alignment-qc) - cramino, mosdepth and modification tag check
 - [Reference](#reference) - minimap2 index (only with `--save_reference`)
 - [MultiQC](#multiqc) - Aggregate report describing results and QC from the whole pipeline
 - [Pipeline information](#pipeline-information) - Report metrics generated during the workflow execution
@@ -64,13 +64,15 @@ fastplong trims the read sequence but not its MM/ML/MN tags, which then no longe
 
 - `qc/cramino/`
   - `<sample>.txt`: read count, yield, read N50 and length, identity and mean coverage.
+- `qc/modtag_check/`
+  - `<sample>.modtag_check.tsv`: number of primary and supplementary records checked (first 100,000 of each), how many have an MN tag, and how many have MN different from the sequence length (should be 0).
 - `qc/mosdepth/`
   - `<sample>.mosdepth.summary.txt`: coverage per contig and genome-wide.
   - `<sample>.mosdepth.global.dist.txt`: cumulative coverage distribution.
 
 </details>
 
-[cramino](https://github.com/wdecoster/cramino) summarises the reads and alignments of each BAM; the main numbers are in a MultiQC table. [mosdepth](https://github.com/brentp/mosdepth) (`-n --fast-mode`) measures coverage. Skipped with `--skip_cramino` / `--skip_mosdepth`.
+[cramino](https://github.com/wdecoster/cramino) summarises the reads and alignments of each BAM; the main numbers are in a MultiQC table. [mosdepth](https://github.com/brentp/mosdepth) (`-n --fast-mode`) measures coverage. The modification tag check confirms that the MM/ML tags in the final BAM describe the stored sequences (MN equal to the sequence length); a mismatch is also reported as a warning in the Nextflow log. Skipped with `--skip_cramino` / `--skip_mosdepth` / `--skip_modtag_check`. For `--mode cdna` / `direct_rna`, cramino runs with `--spliced` and mosdepth is skipped; the tag check is skipped for cDNA.
 
 ### Reference
 
@@ -78,6 +80,7 @@ fastplong trims the read sequence but not its MM/ML/MN tags, which then no longe
 <summary>Output files</summary>
 
 - `reference/`
+  - `<gtf>.junctions.bed`: annotated junctions (BED12) made from `--gtf` for spliced alignment (RNA modes).
   - `<fasta>.mmi`: minimap2 index built with `--minimap2_preset`. Saved with `--save_reference`; pass it to later runs with `--minimap2_index`.
 
 </details>
