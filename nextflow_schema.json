@@ -306,6 +306,26 @@
                     "help_text": "lr:hq is recommended by minimap2 (>= 2.27) for high-accuracy ONT reads (R10.4.1, Dorado sup/hac). map-ont is the older ONT preset."
                 }
             }
+        },
+        "qc_options": {
+            "title": "QC options",
+            "type": "object",
+            "fa_icon": "fas fa-chart-bar",
+            "description": "Alignment QC. Read QC comes from fastplong.",
+            "properties": {
+                "skip_cramino": {
+                    "type": "boolean",
+                    "default": false,
+                    "fa_icon": "fas fa-forward",
+                    "description": "Skip cramino (read N50, yield, identity, coverage of each BAM)."
+                },
+                "skip_mosdepth": {
+                    "type": "boolean",
+                    "default": false,
+                    "fa_icon": "fas fa-forward",
+                    "description": "Skip mosdepth (genome coverage)."
+                }
+            }
         }
     },
     "allOf": [
@@ -320,6 +340,9 @@
         },
         {
             "$ref": "#/$defs/alignment_options"
+        },
+        {
+            "$ref": "#/$defs/qc_options"
         },
         {
             "$ref": "#/$defs/institutional_config_options"

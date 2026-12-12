@@ -14,49 +14,44 @@
 
 ## Introduction
 
-**silkrp/nanomap** is a bioinformatics pipeline that ...
+**silkrp/nanomap** aligns Oxford Nanopore DNA reads to a reference genome and keeps their base-modification (methylation) calls. It takes Dorado FASTQ.gz files or unaligned BAMs (several per sample are merged), trims them with fastplong, repairs the MM/ML/MN modification tags of the trimmed reads with modkit, aligns with minimap2 and produces sorted, indexed BAMs ready for `modkit pileup`, together with a MultiQC report.
 
-<!-- TODO nf-core:
-   Complete this sentence with a 2-3 sentence summary of what types of data the pipeline ingests, a brief overview of the
-   major pipeline sections and the types of output it produces. You're giving an overview to someone new
-   to nf-core here, in 15-20 seconds. For an example, see https://github.com/nf-core/rnaseq/blob/master/README.md#introduction
--->
-
-<!-- TODO nf-core: Include a figure that guides the user through the major workflow steps. Many nf-core
-     workflows use the "tube map" design for that. See https://nf-co.re/docs/community/brand/workflow-schematics#examples for examples.   -->
-<!-- TODO nf-core: Fill in short bullet-pointed list of the default steps in the pipeline -->1. Read QC ([`FastQC`](https://www.bioinformatics.babraham.ac.uk/projects/fastqc/))2. Present QC for raw reads ([`MultiQC`](http://multiqc.info/))
+1. Merge each sample's input files and keep only the wanted read tags (`samtools`)
+2. Read trimming and filtering ([`fastplong`](https://github.com/OpenGene/fastplong))
+3. Repair the modification tags of trimmed reads ([`modkit repair`](https://github.com/nanoporetech/modkit))
+4. Alignment ([`minimap2`](https://github.com/lh3/minimap2), `-x lr:hq -y -Y`)
+5. Alignment QC ([`cramino`](https://github.com/wdecoster/cramino), [`mosdepth`](https://github.com/brentp/mosdepth))
+6. QC report ([`MultiQC`](http://multiqc.info/))
 
 ## Usage
 
 > [!NOTE]
 > If you are new to Nextflow and nf-core, please refer to [this page](https://nf-co.re/docs/get_started/environment_setup/overview) on how to set-up Nextflow. Make sure to [test your setup](https://nf-co.re/docs/get_started/run-your-first-pipeline) with `-profile test` before running the workflow on actual data.
 
-<!-- TODO nf-core: Describe the minimum required steps to execute the pipeline, e.g. how to prepare samplesheets.
-     Explain what rows and columns represent. For instance (please edit as appropriate):
-
-First, prepare a samplesheet with your input data that looks as follows:
+First, prepare a samplesheet with one row per input file:
 
 `samplesheet.csv`:
 
 ```csv
-sample,fastq_1,fastq_2
-CONTROL_REP1,AEG588A1_S1_L002_R1_001.fastq.gz,AEG588A1_S1_L002_R2_001.fastq.gz
+sample,reads
+SAMPLE1,/path/to/SAMPLE1.fastq.gz
+SAMPLE2,/path/to/SAMPLE2_run1.bam
+SAMPLE2,/path/to/SAMPLE2_run2.bam
 ```
 
-Each row represents a fastq file (single-end) or a pair of fastq files (paired end).
-
--->
+`reads` is a FASTQ.gz or an unaligned BAM from Dorado. Rows with the same `sample` are merged into one BAM.
 
 Now, you can run the pipeline using:
-
-<!-- TODO nf-core: update the following command to include all required parameters for a minimal example -->
 
 ```bash
 nextflow run silkrp/nanomap \
    -profile <docker/singularity/.../institute> \
    --input samplesheet.csv \
+   --fasta GRCh38.fa \
    --outdir <OUTDIR>
 ```
+
+Add `--minimap2_index GRCh38.lr_hq.mmi` to reuse an index built with `minimap2 -x lr:hq -d` (or saved by an earlier run with `--save_reference`).
 
 > [!WARNING]
 > Please provide pipeline parameters via the CLI or Nextflow `-params-file` option. Custom config files including those provided by the `-c` Nextflow option can be used to provide any configuration _**except for parameters**_; see [docs](https://nf-co.re/docs/running/run-pipelines#using-parameter-files).
@@ -67,7 +62,6 @@ silkrp/nanomap was originally written by Ryan Silk.
 
 We thank the following people for their extensive assistance in the development of this pipeline:
 
-<!-- TODO nf-core: If applicable, make list of people who have also contributed -->
 
 ## Contributions and Support
 

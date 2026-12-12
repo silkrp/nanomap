@@ -12,6 +12,7 @@ include { RESCUE_UNREPAIRED      } from '../modules/local/rescue_unrepaired/main
 include { MINIMAP2_INDEX         } from '../modules/nf-core/minimap2/index/main'
 include { MINIMAP2_ALIGN         } from '../modules/nf-core/minimap2/align/main'
 include { MULTIQC                } from '../modules/nf-core/multiqc/main'
+include { BAM_QC                 } from '../subworkflows/local/bam_qc/main'
 include { paramsSummaryMap       } from 'plugin/nf-schema'
 include { paramsSummaryMultiqc   } from '../subworkflows/nf-core/utils_nfcore_pipeline'
 include { softwareVersionsToYAML } from '../subworkflows/nf-core/utils_nfcore_pipeline'
@@ -69,6 +70,19 @@ workflow NANOMAP {
                 NAMESORT_TRIMMED.out.bam.join(MODKIT_REPAIR.out.bam, failOnMismatch: true, failOnDuplicate: true)
             )
             ch_reads = RESCUE_UNREPAIRED.out.bam
+            // MultiQC table of repaired / tags-removed reads per sample
+            def repair_header = [
+                "# id: 'modtag_repair'",
+                "# section_name: 'Modification tag repair'",
+                "# description: 'Reads whose MM/ML/MN tags were repaired by modkit repair after fastplong trimming. Reads that could not be repaired are kept with these tags removed (expected for data without modified-base calls).'",
+                "# plot_type: 'table'",
+                "Sample\tReads\tRepaired\tTags removed",
+            ].join('\n')
+            ch_multiqc_files = ch_multiqc_files.mix(
+                RESCUE_UNREPAIRED.out.stats
+                    .map { _meta, tsv -> tsv.readLines()[1] }
+                    .collectFile(name: 'modtag_repair_mqc.tsv', seed: repair_header, newLine: true, sort: true)
+            )
         } else {
             ch_reads = FASTPLONG.out.reads
         }
@@ -93,6 +107,12 @@ workflow NANOMAP {
     //
     MINIMAP2_ALIGN(ch_reads, ch_index, true, 'bai', false, false)
     def ch_bam = MINIMAP2_ALIGN.out.bam.join(MINIMAP2_ALIGN.out.index, failOnMismatch: true, failOnDuplicate: true)
+
+    //
+    // SUBWORKFLOW: Alignment QC (cramino, mosdepth)
+    //
+    BAM_QC(ch_bam, params.skip_cramino, params.skip_mosdepth)
+    ch_multiqc_files = ch_multiqc_files.mix(BAM_QC.out.multiqc_files)
 
     //
     // Collate and save software versions

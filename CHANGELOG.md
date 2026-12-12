@@ -15,6 +15,9 @@ Rebuild of nanomap (v1, now `nanomap_old`) on the nf-core template 4.2.2.
 - minimap2 alignment with `-x lr:hq` (`--minimap2_preset`) for both the index and the alignment, `-y` to copy tags, `-Y` (soft-clipped supplementaries) and `--MD`.
 - Repair of the modification tags of trimmed reads: fastplong trims SEQ but not MM/ML/MN. The trimmed and untrimmed reads are name-sorted unaligned BAMs, `modkit repair` projects the tags onto the trimmed reads, and reads it cannot repair are kept with MM/ML/MN removed (counts in `modtag_repair/<sample>.modtags_fixed.modtag_repair.tsv`). `--skip_modtag_repair` turns it off; it is also skipped with `--skip_fastplong` or when `--keep_tags` does not include MM.
 - `--minimap2_index` to use a prebuilt index; `--save_reference` to save the one the pipeline builds.
+- Alignment QC: cramino (reads, yield, N50, identity, coverage; MultiQC table) and mosdepth (`-n --fast-mode`); `--skip_cramino`, `--skip_mosdepth`.
+- MultiQC: fastplong, modification tag repair, cramino and mosdepth sections, in pipeline order.
+- Documentation (README, usage, output, citations).
 - Small local test dataset (`tests/data/`, made by `make_test_data.sh`).
 
 ### `Fixed`
@@ -25,6 +28,8 @@ Rebuild of nanomap (v1, now `nanomap_old`) on the nf-core template 4.2.2.
 
 ### `Dependencies`
 
-- Nextflow >= 26.04.0, nf-schema 2.8.0, minimap2 2.30, fastplong 0.4.1, samtools 1.25, modkit 0.6.4.
+- Nextflow >= 26.04.0, nf-schema 2.8.0, minimap2 2.30, fastplong 0.4.1, samtools 1.25, modkit 0.6.4, cramino 2.0.0, mosdepth 0.3.14.
 
 ### `Deprecated`
+
+- FastQC (slow on long reads; fastplong reports the same read QC) and NanoPlot / samtools stats (overlap with cramino).

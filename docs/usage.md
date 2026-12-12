@@ -4,58 +4,48 @@
 
 ## Introduction
 
-<!-- TODO nf-core: Add documentation about anything specific to running your pipeline. For general topics, please point to (and add to) the main nf-core website. -->
+silkrp/nanomap aligns Oxford Nanopore DNA reads basecalled by Dorado, keeping their base-modification calls (MM/ML/MN tags), and produces one coordinate-sorted, indexed BAM per sample.
 
 ## Samplesheet input
 
-You will need to create a samplesheet with information about the samples you would like to analyse before running the pipeline. Use this parameter to specify its location. It has to be a comma-separated file with 3 columns, and a header row as shown in the examples below.
+You will need to create a samplesheet with information about the samples you would like to analyse before running the pipeline. Use this parameter to specify its location. It has to be a comma-separated file with 2 columns, and a header row as shown in the example below.
 
 ```bash
 --input '[path to samplesheet file]'
 ```
 
-### Multiple runs of the same sample
-
-The `sample` identifiers have to be the same when you have re-sequenced the same sample more than once e.g. to increase sequencing depth. The pipeline will concatenate the raw reads before performing any downstream analysis. Below is an example for the same sample sequenced across 3 lanes:
-
 ```csv title="samplesheet.csv"
-sample,fastq_1,fastq_2
-CONTROL_REP1,AEG588A1_S1_L002_R1_001.fastq.gz,AEG588A1_S1_L002_R2_001.fastq.gz
-CONTROL_REP1,AEG588A1_S1_L003_R1_001.fastq.gz,AEG588A1_S1_L003_R2_001.fastq.gz
-CONTROL_REP1,AEG588A1_S1_L004_R1_001.fastq.gz,AEG588A1_S1_L004_R2_001.fastq.gz
+sample,reads
+SAMPLE1,/data/SAMPLE1.fastq.gz
+SAMPLE2,/data/SAMPLE2_flowcell1.bam
+SAMPLE2,/data/SAMPLE2_flowcell2.bam
+SAMPLE3,/data/SAMPLE3_run1.fastq.gz
+SAMPLE3,/data/SAMPLE3_run2.bam
 ```
 
-### Full samplesheet
-
-The pipeline will auto-detect whether a sample is single- or paired-end using the information provided in the samplesheet. The samplesheet can have as many columns as you desire, however, there is a strict requirement for the first 3 columns to match those defined in the table below.
-
-A final samplesheet file consisting of both single- and paired-end data may look something like the one below. This is for 6 samples, where `TREATMENT_REP3` has been sequenced twice.
-
-```csv title="samplesheet.csv"
-sample,fastq_1,fastq_2
-CONTROL_REP1,AEG588A1_S1_L002_R1_001.fastq.gz,AEG588A1_S1_L002_R2_001.fastq.gz
-CONTROL_REP2,AEG588A2_S2_L002_R1_001.fastq.gz,AEG588A2_S2_L002_R2_001.fastq.gz
-CONTROL_REP3,AEG588A3_S3_L002_R1_001.fastq.gz,AEG588A3_S3_L002_R2_001.fastq.gz
-TREATMENT_REP1,AEG588A4_S4_L003_R1_001.fastq.gz,
-TREATMENT_REP2,AEG588A5_S5_L003_R1_001.fastq.gz,
-TREATMENT_REP3,AEG588A6_S6_L003_R1_001.fastq.gz,
-TREATMENT_REP3,AEG588A6_S6_L004_R1_001.fastq.gz,
-```
-
-| Column    | Description                                                                                                                                                                            |
-| --------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `sample`  | Custom sample name. This entry will be identical for multiple sequencing libraries/runs from the same sample. Spaces in sample names are automatically converted to underscores (`_`). |
-| `fastq_1` | Full path to FastQ file for Illumina short reads 1. File has to be gzipped and have the extension ".fastq.gz" or ".fq.gz".                                                             |
-| `fastq_2` | Full path to FastQ file for Illumina short reads 2. File has to be gzipped and have the extension ".fastq.gz" or ".fq.gz".                                                             |
+| Column   | Description                                                                                                                                     |
+| -------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| `sample` | Sample name, used for the output files and the read group. Rows with the same name (e.g. several flow cells) are merged into one BAM. No spaces. |
+| `reads`  | Full path to a gzipped FASTQ (`.fastq.gz` / `.fq.gz`) or an unaligned BAM (`.bam`) from Dorado. FASTQ and BAM can be mixed within a sample.     |
 
 An [example samplesheet](../assets/samplesheet.csv) has been provided with the pipeline.
+
+### Modification tags
+
+Dorado writes the modification calls into each read as MM, ML and MN tags (in the BAM, or in the FASTQ header with `--emit-fastq`). Only the tags in `--keep_tags` (default `MM,ML,MN`) are kept and copied into the aligned BAM; Dorado's other tags are dropped, which avoids a second RG tag and the large move table (mv).
+
+After fastplong trimming, the tags are repaired with `modkit repair` so that they match the trimmed reads (see [output](output.md#modification-tag-repair)). Data without modification calls still runs; use `--skip_modtag_repair` to skip the repair step for it.
+
+### Reference and index
+
+Give the reference with `--fasta` (or `--genome` with iGenomes). The minimap2 index is built with the same preset as the alignment (`--minimap2_preset`, default `lr:hq`). To save time on later runs, save it with `--save_reference` and pass it back with `--minimap2_index`. A prebuilt index must have been made with the same preset (`minimap2 -x lr:hq -d ref.mmi ref.fa`).
 
 ## Running the pipeline
 
 The typical command for running the pipeline is as follows:
 
 ```bash
-nextflow run silkrp/nanomap --input ./samplesheet.csv --outdir ./results --genome GRCh37 -profile docker
+nextflow run silkrp/nanomap --input ./samplesheet.csv --outdir ./results --fasta GRCh38.fa -profile docker
 ```
 
 This will launch the pipeline with the `docker` configuration profile. See below for more information about profiles.

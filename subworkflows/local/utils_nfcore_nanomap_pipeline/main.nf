@@ -218,7 +218,9 @@ def toolCitationText() {
             "samtools (Danecek et al. 2021),",
             params.skip_fastplong ? "" : "fastplong (Chen 2025),",
             params.skip_fastplong || params.skip_modtag_repair ? "" : "modkit (Oxford Nanopore Technologies),",
-            "minimap2 (Li 2018, 2021)",
+            "minimap2 (Li 2018, 2021),",
+            params.skip_cramino ? "" : "cramino (De Coster and Rademakers 2023),",
+            params.skip_mosdepth ? "" : "mosdepth (Pedersen and Quinlan 2018),",
             "and MultiQC (Ewels et al. 2016)",
             "."
         ].join(' ').trim()
@@ -235,6 +237,8 @@ def toolBibliographyText() {
             params.skip_fastplong ? "" : "<li>Chen, S. (2025). fastp 1.0: An ultra-fast all-round tool for FASTQ data quality control and preprocessing. iMeta, 4(5), e70078. doi: 10.1002/imt2.70078</li>",
             params.skip_fastplong || params.skip_modtag_repair ? "" : "<li>Oxford Nanopore Technologies. modkit, URL: https://github.com/nanoporetech/modkit</li>",
             "<li>Li, H. (2018). Minimap2: pairwise alignment for nucleotide sequences. Bioinformatics, 34(18), 3094–3100. doi: 10.1093/bioinformatics/bty191</li>",
+            params.skip_cramino ? "" : "<li>De Coster, W., & Rademakers, R. (2023). NanoPack2: population-scale evaluation of long-read sequencing data. Bioinformatics, 39(5), btad311. doi: 10.1093/bioinformatics/btad311</li>",
+            params.skip_mosdepth ? "" : "<li>Pedersen, B. S., & Quinlan, A. R. (2018). Mosdepth: quick coverage calculation for genomes and exomes. Bioinformatics, 34(5), 867–868. doi: 10.1093/bioinformatics/btx699</li>",
             "<li>Li, H. (2021). New strategies to improve minimap2 alignment accuracy. Bioinformatics, 37(23), 4572–4574. doi: 10.1093/bioinformatics/btab705</li>",
             "<li>Ewels, P., Magnusson, M., Lundin, S., & Käller, M. (2016). MultiQC: summarize analysis results for multiple tools and samples in a single report. Bioinformatics , 32(19), 3047–3048. doi: /10.1093/bioinformatics/btw354</li>"
         ].join(' ').trim()

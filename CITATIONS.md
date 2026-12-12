@@ -10,13 +10,35 @@
 
 ## Pipeline tools
 
-- [FastQC](https://www.bioinformatics.babraham.ac.uk/projects/fastqc/)
+- [cramino](https://github.com/wdecoster/cramino)
 
-> Andrews, S. (2010). FastQC: A Quality Control Tool for High Throughput Sequence Data [Online].
+> De Coster W, Rademakers R. NanoPack2: population-scale evaluation of long-read sequencing data. Bioinformatics. 2023 May;39(5):btad311. doi: 10.1093/bioinformatics/btad311.
+
+- [fastplong](https://github.com/OpenGene/fastplong)
+
+> Chen S. fastp 1.0: An ultra-fast all-round tool for FASTQ data quality control and preprocessing. iMeta. 2025;4(5):e70078. doi: 10.1002/imt2.70078.
+
+- [minimap2](https://pubmed.ncbi.nlm.nih.gov/29750242/)
+
+> Li H. Minimap2: pairwise alignment for nucleotide sequences. Bioinformatics. 2018 Sep 15;34(18):3094-3100. doi: 10.1093/bioinformatics/bty191.
+
+> Li H. New strategies to improve minimap2 alignment accuracy. Bioinformatics. 2021 Dec 7;37(23):4572-4574. doi: 10.1093/bioinformatics/btab705.
+
+- [modkit](https://github.com/nanoporetech/modkit)
+
+> Oxford Nanopore Technologies. modkit: a bioinformatics tool for working with modified bases. GitHub repository.
+
+- [mosdepth](https://pubmed.ncbi.nlm.nih.gov/29096012/)
+
+> Pedersen BS, Quinlan AR. Mosdepth: quick coverage calculation for genomes and exomes. Bioinformatics. 2018 Mar 1;34(5):867-868. doi: 10.1093/bioinformatics/btx699.
 
 - [MultiQC](https://pubmed.ncbi.nlm.nih.gov/27312411/)
 
 > Ewels P, Magnusson M, Lundin S, Käller M. MultiQC: summarize analysis results for multiple tools and samples in a single report. Bioinformatics. 2016 Oct 1;32(19):3047-8. doi: 10.1093/bioinformatics/btw354. Epub 2016 Jun 16. PubMed PMID: 27312411; PubMed Central PMCID: PMC5039924.
+
+- [SAMtools](https://pubmed.ncbi.nlm.nih.gov/33590861/)
+
+> Danecek P, Bonfield JK, Liddle J, Marshall J, Ohan V, Pollard MO, Whitwham A, Keane T, McCarthy SA, Davies RM, Li H. Twelve years of SAMtools and BCFtools. GigaScience. 2021 Feb;10(2):giab008. doi: 10.1093/gigascience/giab008.
 
 ## Software packaging/containerisation tools
 

@@ -5,6 +5,11 @@
         "https://github.com/nf-core/modules.git": {
             "modules": {
                 "nf-core": {
+                    "cramino": {
+                        "branch": "master",
+                        "git_sha": "66514d1a6ff0beeb258bdadca3eee8e3317911f8",
+                        "installed_by": ["modules"]
+                    },
                     "fastplong": {
                         "branch": "master",
                         "git_sha": "7b3452a23773f687ededb4befd037920e5a51341",
@@ -23,6 +28,11 @@
                     "modkit/repair": {
                         "branch": "master",
                         "git_sha": "10d5bc958ad3d70a30ecd69cd9f4c84cb467c878",
+                        "installed_by": ["modules"]
+                    },
+                    "mosdepth": {
+                        "branch": "master",
+                        "git_sha": "4bb3a64846ec51065b2b275b813ce27f8afae10c",
                         "installed_by": ["modules"]
                     },
                     "multiqc": {
