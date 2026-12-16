@@ -1,0 +1,167 @@
+{
+    "-profile test_pdx": {
+        "content": [
+            {
+                "COMBINE_REFERENCE": {
+                    "samtools": 1.25
+                },
+                "CRAMINO": {
+                    "cramino": "2.0.0"
+                },
+                "FASTPLONG": {
+                    "fastplong": "0.4.1"
+                },
+                "HOST_FILTER": {
+                    "samtools": 1.25
+                },
+                "MINIMAP2_ALIGN": {
+                    "minimap2": "2.30-r1287"
+                },
+                "MINIMAP2_INDEX": {
+                    "minimap2": "2.30-r1287"
+                },
+                "MODKIT_REPAIR": {
+                    "modkit": "0.6.4"
+                },
+                "MODKIT_SUMMARY": {
+                    "modkit": "0.6.4"
+                },
+                "MODTAG_CHECK": {
+                    "samtools": 1.25
+                },
+                "MOSDEPTH": {
+                    "gzip": 1.14,
+                    "mosdepth": "0.3.14"
+                },
+                "NAMESORT_TRIMMED": {
+                    "samtools": 1.25
+                },
+                "NAMESORT_UNTRIMMED": {
+                    "samtools": 1.25
+                },
+                "PREPARE_READS": {
+                    "samtools": 1.25
+                },
+                "RESCUE_UNREPAIRED": {
+                    "samtools": 1.25
+                },
+                "Workflow": {
+                    "silkrp/nanomap": "v1.0.0dev"
+                }
+            },
+            [
+                "alignment",
+                "alignment/PDX1.bam",
+                "alignment/PDX1.bam.bai",
+                "fastplong",
+                "fastplong/PDX1.fastplong.html",
+                "fastplong/PDX1.fastplong.json",
+                "fastplong/PDX1.fastplong.log",
+                "modtag_repair",
+                "modtag_repair/PDX1.modtags_fixed.modtag_repair.tsv",
+                "modtag_repair/PDX1.repaired.log",
+                "multiqc",
+                "multiqc/multiqc_data",
+                "multiqc/multiqc_data/fastp_filtered_reads_plot.txt",
+                "multiqc/multiqc_data/llms-full.txt",
+                "multiqc/multiqc_data/mosdepth-coverage-per-contig-multi.txt",
+                "multiqc/multiqc_data/mosdepth-cumcoverage-dist-id.txt",
+                "multiqc/multiqc_data/mosdepth_cov_dist.txt",
+                "multiqc/multiqc_data/mosdepth_cumcov_dist.txt",
+                "multiqc/multiqc_data/mosdepth_perchrom.txt",
+                "multiqc/multiqc_data/multiqc.log",
+                "multiqc/multiqc_data/multiqc.parquet",
+                "multiqc/multiqc_data/multiqc_citations.txt",
+                "multiqc/multiqc_data/multiqc_cramino.txt",
+                "multiqc/multiqc_data/multiqc_data.json",
+                "multiqc/multiqc_data/multiqc_fastp.txt",
+                "multiqc/multiqc_data/multiqc_general_stats.txt",
+                "multiqc/multiqc_data/multiqc_host_filter.txt",
+                "multiqc/multiqc_data/multiqc_modkit_summary.txt",
+                "multiqc/multiqc_data/multiqc_modtag_check.txt",
+                "multiqc/multiqc_data/multiqc_modtag_repair.txt",
+                "multiqc/multiqc_data/multiqc_sex_check.txt",
+                "multiqc/multiqc_data/multiqc_software_versions.txt",
+                "multiqc/multiqc_data/multiqc_sources.txt",
+                "multiqc/multiqc_report.html",
+                "pipeline_info",
+                "pipeline_info/nanomap_software_mqc_versions.yml",
+                "qc",
+                "qc/cramino",
+                "qc/cramino/PDX1.txt",
+                "qc/host_filter",
+                "qc/host_filter/PDX1.host_filter.tsv",
+                "qc/modkit_summary",
+                "qc/modkit_summary/PDX1.modkit_summary.tsv",
+                "qc/modtag_check",
+                "qc/modtag_check/PDX1.modtag_check.tsv",
+                "qc/mosdepth",
+                "qc/mosdepth/PDX1.mosdepth.global.dist.txt",
+                "qc/mosdepth/PDX1.mosdepth.summary.txt",
+                "reference",
+                "reference/reference_host.combined.fa",
+                "reference/reference_host.combined.mmi"
+            ],
+            [
+                "PDX1.bam:md5,85c38b0580d28e1902d8e96fdbf8b996",
+                "PDX1.bam.bai:md5,2d9960cc6f7d597619fa3eb2750431f5",
+                "PDX1.fastplong.json:md5,f36d2f398dc3344c52ca23862cf9a028",
+                "PDX1.modtags_fixed.modtag_repair.tsv:md5,b56a528996eee653bc742dc5146a5dee",
+                "fastp_filtered_reads_plot.txt:md5,b27ce11d1ff572e0c83df9b2e0704c3b",
+                "mosdepth-coverage-per-contig-multi.txt:md5,0d6715c737c7d7c85bbf6ff71284fc97",
+                "mosdepth-cumcoverage-dist-id.txt:md5,8a9738e8679d56fbf9e43a1c3e778b91",
+                "mosdepth_cov_dist.txt:md5,254865a8819afb2461f6e223059def98",
+                "mosdepth_cumcov_dist.txt:md5,254865a8819afb2461f6e223059def98",
+                "mosdepth_perchrom.txt:md5,00ac4fd81d346fcebe1528fc718e9443",
+                "multiqc_citations.txt:md5,08ee91a6283efe4ed9239eec9b91e7ea",
+                "multiqc_cramino.txt:md5,eafb59dfb420cd744f82cd553aa30483",
+                "multiqc_fastp.txt:md5,9bcb89b87ffc25882a03ad5633d655a7",
+                "multiqc_general_stats.txt:md5,e8cb8c7582c5b27a7c0376b73a788f42",
+                "multiqc_host_filter.txt:md5,0a604b1ce9b623f93149abf1638c1f01",
+                "multiqc_modtag_check.txt:md5,4b40433502cb9af7a71fd789a1973f0c",
+                "multiqc_modtag_repair.txt:md5,c0a35013fe723e75cc14012dccf69151",
+                "multiqc_sex_check.txt:md5,dc64a500423dbb68f73ed278b3110d3d",
+                "PDX1.host_filter.tsv:md5,d41a7b51a2b4a6ec06e76b689a6dc581",
+                "PDX1.modtag_check.tsv:md5,218620fd9baf2ccc0ccdc48d20ad171d",
+                "PDX1.mosdepth.global.dist.txt:md5,3de52c8e602e481d1f1d3f9d836996c3",
+                "PDX1.mosdepth.summary.txt:md5,fd1494f9dd34c2ca0246d871a18a6542",
+                "reference_host.combined.fa:md5,817fdf3a1c958985d13992b34c62d0e2",
+                "reference_host.combined.mmi:md5,3742c9a04e323411f93ca4f1b611e109"
+            ],
+            [
+                "File name\tPDX1.bam",
+                "Number of alignments\t100",
+                "% from total reads\t100.00",
+                "Number of reads\t100",
+                "Yield [Gb]\t0.00",
+                "Mean coverage\t3.62",
+                "Yield [Gb] (>25kb)\t0.00",
+                "N50\t4177",
+                "N75\t3213",
+                "Median length\t3750.00",
+                "Mean length\t3618.89",
+                "N50 aligned\t4177",
+                "N75 aligned\t3213",
+                "Median length aligned\t3750.00",
+                "Mean length aligned\t3618.77",
+                "Median identity\t99.00",
+                "Mean identity\t99.00",
+                "Modal identity\t99.0",
+                "# Normalized read count per chromosome",
+                "chrA\t0.92",
+                "chrB\t1.08",
+                "Path\tPDX1.bam"
+            ],
+            {
+                "mod_bases": "C",
+                "count_reads_C": "100",
+                "total_reads_used": "100"
+            }
+        ],
+        "timestamp": "2026-12-16T19:49:29.327256",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.10.8"
+        }
+    }
+}

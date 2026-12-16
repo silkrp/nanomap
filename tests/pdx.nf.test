@@ -1,0 +1,41 @@
+nextflow_pipeline {
+
+    name "Test pipeline: PDX (host read removal)"
+    script "../main.nf"
+    tag "pipeline"
+    tag "pdx"
+    profile "test_pdx"
+
+    test("-profile test_pdx") {
+
+        when {
+            params {
+                input  = TestData.samplesheet('samplesheet_pdx.csv', baseDir, launchDir)
+                outdir = "$outputDir"
+            }
+        }
+
+        then {
+            def stable_path = getAllFilesFromDir(params.outdir, relative: true, includeDir: true, ignore: ['pipeline_info/*.{html,json,txt}'])
+            def stable_content = getAllFilesFromDir(params.outdir, ignoreFile: 'tests/.nftignore')
+            def host = TestData.tsv("$outputDir/qc/host_filter/PDX1.host_filter.tsv")[0]
+            def cramino = TestData.cramino("$outputDir/qc/cramino/PDX1.txt")
+            assertAll(
+                { assert workflow.success },
+                // 160 test reads: 100 graft + 60 host; the host reads are removed
+                { assert host.mapped_primary_reads == '160' },
+                { assert host.host_reads_removed == '60' },
+                { assert cramino.contains('Number of reads\t100') },
+                // no host contigs left in the final BAM
+                { assert !cramino.any { it.startsWith('host_') } },
+                { assert snapshot(
+                    removeNextflowVersion("$outputDir/pipeline_info/nanomap_software_mqc_versions.yml"),
+                    stable_path,
+                    stable_content,
+                    cramino,
+                    TestData.modkitSummary("$outputDir/qc/modkit_summary/PDX1.modkit_summary.tsv")
+                ).match() }
+            )
+        }
+    }
+}

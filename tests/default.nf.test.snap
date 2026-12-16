@@ -1,0 +1,343 @@
+{
+    "-profile test --output_format cram": {
+        "content": [
+            {
+                "BAM_TO_CRAM": {
+                    "samtools": 1.25
+                },
+                "CRAMINO": {
+                    "cramino": "2.0.0"
+                },
+                "FASTPLONG": {
+                    "fastplong": "0.4.1"
+                },
+                "MINIMAP2_ALIGN": {
+                    "minimap2": "2.30-r1287"
+                },
+                "MINIMAP2_INDEX": {
+                    "minimap2": "2.30-r1287"
+                },
+                "MODKIT_REPAIR": {
+                    "modkit": "0.6.4"
+                },
+                "MODKIT_SUMMARY": {
+                    "modkit": "0.6.4"
+                },
+                "MODTAG_CHECK": {
+                    "samtools": 1.25
+                },
+                "MOSDEPTH": {
+                    "gzip": 1.14,
+                    "mosdepth": "0.3.14"
+                },
+                "NAMESORT_TRIMMED": {
+                    "samtools": 1.25
+                },
+                "NAMESORT_UNTRIMMED": {
+                    "samtools": 1.25
+                },
+                "PREPARE_READS": {
+                    "samtools": 1.25
+                },
+                "RESCUE_UNREPAIRED": {
+                    "samtools": 1.25
+                },
+                "Workflow": {
+                    "silkrp/nanomap": "v1.0.0dev"
+                }
+            },
+            [
+                "alignment",
+                "alignment/SAMPLE1.cram",
+                "alignment/SAMPLE1.cram.crai",
+                "alignment/SAMPLE2.cram",
+                "alignment/SAMPLE2.cram.crai",
+                "fastplong",
+                "fastplong/SAMPLE1.fastplong.html",
+                "fastplong/SAMPLE1.fastplong.json",
+                "fastplong/SAMPLE1.fastplong.log",
+                "fastplong/SAMPLE2.fastplong.html",
+                "fastplong/SAMPLE2.fastplong.json",
+                "fastplong/SAMPLE2.fastplong.log",
+                "modtag_repair",
+                "modtag_repair/SAMPLE1.modtags_fixed.modtag_repair.tsv",
+                "modtag_repair/SAMPLE1.repaired.log",
+                "modtag_repair/SAMPLE2.modtags_fixed.modtag_repair.tsv",
+                "modtag_repair/SAMPLE2.repaired.log",
+                "multiqc",
+                "multiqc/multiqc_data",
+                "multiqc/multiqc_data/fastp_filtered_reads_plot.txt",
+                "multiqc/multiqc_data/llms-full.txt",
+                "multiqc/multiqc_data/mosdepth-coverage-per-contig-multi.txt",
+                "multiqc/multiqc_data/mosdepth-cumcoverage-dist-id.txt",
+                "multiqc/multiqc_data/mosdepth_cov_dist.txt",
+                "multiqc/multiqc_data/mosdepth_cumcov_dist.txt",
+                "multiqc/multiqc_data/mosdepth_perchrom.txt",
+                "multiqc/multiqc_data/multiqc.log",
+                "multiqc/multiqc_data/multiqc.parquet",
+                "multiqc/multiqc_data/multiqc_citations.txt",
+                "multiqc/multiqc_data/multiqc_cramino.txt",
+                "multiqc/multiqc_data/multiqc_data.json",
+                "multiqc/multiqc_data/multiqc_fastp.txt",
+                "multiqc/multiqc_data/multiqc_general_stats.txt",
+                "multiqc/multiqc_data/multiqc_modkit_summary.txt",
+                "multiqc/multiqc_data/multiqc_modtag_check.txt",
+                "multiqc/multiqc_data/multiqc_modtag_repair.txt",
+                "multiqc/multiqc_data/multiqc_sex_check.txt",
+                "multiqc/multiqc_data/multiqc_software_versions.txt",
+                "multiqc/multiqc_data/multiqc_sources.txt",
+                "multiqc/multiqc_report.html",
+                "pipeline_info",
+                "pipeline_info/nanomap_software_mqc_versions.yml",
+                "qc",
+                "qc/cramino",
+                "qc/cramino/SAMPLE1.txt",
+                "qc/cramino/SAMPLE2.txt",
+                "qc/modkit_summary",
+                "qc/modkit_summary/SAMPLE1.modkit_summary.tsv",
+                "qc/modkit_summary/SAMPLE2.modkit_summary.tsv",
+                "qc/modtag_check",
+                "qc/modtag_check/SAMPLE1.modtag_check.tsv",
+                "qc/modtag_check/SAMPLE2.modtag_check.tsv",
+                "qc/mosdepth",
+                "qc/mosdepth/SAMPLE1.mosdepth.global.dist.txt",
+                "qc/mosdepth/SAMPLE1.mosdepth.summary.txt",
+                "qc/mosdepth/SAMPLE2.mosdepth.global.dist.txt",
+                "qc/mosdepth/SAMPLE2.mosdepth.summary.txt",
+                "reference",
+                "reference/reference.mmi"
+            ],
+            [
+                "SAMPLE1.fastplong.json:md5,e6d6463d34776f0e5c46743ef02ce750",
+                "SAMPLE2.fastplong.json:md5,a40e901938614d385a850788bf98ea77",
+                "SAMPLE1.modtags_fixed.modtag_repair.tsv:md5,73c2cd79a76266bd146a2d791660a127",
+                "SAMPLE2.modtags_fixed.modtag_repair.tsv:md5,06946f2dea35bccd255058dde309d027",
+                "fastp_filtered_reads_plot.txt:md5,7f558488194cc86382bb87415896d73e",
+                "mosdepth-coverage-per-contig-multi.txt:md5,8bcdb9bed578f20ba11526c91a1cc94d",
+                "mosdepth-cumcoverage-dist-id.txt:md5,555e6b89bea9aae8debf827750d5e79e",
+                "mosdepth_cov_dist.txt:md5,cbfdd8f0050dac81012aeceb3b982ad8",
+                "mosdepth_cumcov_dist.txt:md5,cbfdd8f0050dac81012aeceb3b982ad8",
+                "mosdepth_perchrom.txt:md5,137cb689e4d8045404ce58a4b35ab001",
+                "multiqc_citations.txt:md5,08ee91a6283efe4ed9239eec9b91e7ea",
+                "multiqc_cramino.txt:md5,dddf1fe3766693116b3a3a416ceff461",
+                "multiqc_fastp.txt:md5,6fe4d6e199d258af99aa09bf0b0125c4",
+                "multiqc_general_stats.txt:md5,d1216e0b57cda3b8c57e59d227764be1",
+                "multiqc_modtag_check.txt:md5,71934a0211ba46a567811cad616d2113",
+                "multiqc_modtag_repair.txt:md5,e4ffbb92419f6ca300a687418230ee5e",
+                "multiqc_sex_check.txt:md5,75cb940b1df3f072d870ba26fee70e34",
+                "SAMPLE1.modtag_check.tsv:md5,0ec78e0a0a9637b4f4f526ad088e0e88",
+                "SAMPLE2.modtag_check.tsv:md5,86dbafb2ab5216d3bccdca439c2b22fe",
+                "SAMPLE1.mosdepth.global.dist.txt:md5,dc02833d5c283c7be77766f5ad642b73",
+                "SAMPLE1.mosdepth.summary.txt:md5,cf2cfc8a49fa7ac17660986e2b7041e4",
+                "SAMPLE2.mosdepth.global.dist.txt:md5,5e38010175035bafb9257b19057d664e",
+                "SAMPLE2.mosdepth.summary.txt:md5,50dc67bfc82f2241fff95a9f7447c84e",
+                "reference.mmi:md5,344a99d3c6c251d441842831adba6f46"
+            ]
+        ],
+        "timestamp": "2026-12-16T19:48:50.746793",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.10.8"
+        }
+    },
+    "-profile test": {
+        "content": [
+            {
+                "CRAMINO": {
+                    "cramino": "2.0.0"
+                },
+                "FASTPLONG": {
+                    "fastplong": "0.4.1"
+                },
+                "MINIMAP2_ALIGN": {
+                    "minimap2": "2.30-r1287"
+                },
+                "MINIMAP2_INDEX": {
+                    "minimap2": "2.30-r1287"
+                },
+                "MODKIT_REPAIR": {
+                    "modkit": "0.6.4"
+                },
+                "MODKIT_SUMMARY": {
+                    "modkit": "0.6.4"
+                },
+                "MODTAG_CHECK": {
+                    "samtools": 1.25
+                },
+                "MOSDEPTH": {
+                    "gzip": 1.14,
+                    "mosdepth": "0.3.14"
+                },
+                "NAMESORT_TRIMMED": {
+                    "samtools": 1.25
+                },
+                "NAMESORT_UNTRIMMED": {
+                    "samtools": 1.25
+                },
+                "PREPARE_READS": {
+                    "samtools": 1.25
+                },
+                "RESCUE_UNREPAIRED": {
+                    "samtools": 1.25
+                },
+                "Workflow": {
+                    "silkrp/nanomap": "v1.0.0dev"
+                }
+            },
+            [
+                "alignment",
+                "alignment/SAMPLE1.bam",
+                "alignment/SAMPLE1.bam.bai",
+                "alignment/SAMPLE2.bam",
+                "alignment/SAMPLE2.bam.bai",
+                "fastplong",
+                "fastplong/SAMPLE1.fastplong.html",
+                "fastplong/SAMPLE1.fastplong.json",
+                "fastplong/SAMPLE1.fastplong.log",
+                "fastplong/SAMPLE2.fastplong.html",
+                "fastplong/SAMPLE2.fastplong.json",
+                "fastplong/SAMPLE2.fastplong.log",
+                "modtag_repair",
+                "modtag_repair/SAMPLE1.modtags_fixed.modtag_repair.tsv",
+                "modtag_repair/SAMPLE1.repaired.log",
+                "modtag_repair/SAMPLE2.modtags_fixed.modtag_repair.tsv",
+                "modtag_repair/SAMPLE2.repaired.log",
+                "multiqc",
+                "multiqc/multiqc_data",
+                "multiqc/multiqc_data/fastp_filtered_reads_plot.txt",
+                "multiqc/multiqc_data/llms-full.txt",
+                "multiqc/multiqc_data/mosdepth-coverage-per-contig-multi.txt",
+                "multiqc/multiqc_data/mosdepth-cumcoverage-dist-id.txt",
+                "multiqc/multiqc_data/mosdepth_cov_dist.txt",
+                "multiqc/multiqc_data/mosdepth_cumcov_dist.txt",
+                "multiqc/multiqc_data/mosdepth_perchrom.txt",
+                "multiqc/multiqc_data/multiqc.log",
+                "multiqc/multiqc_data/multiqc.parquet",
+                "multiqc/multiqc_data/multiqc_citations.txt",
+                "multiqc/multiqc_data/multiqc_cramino.txt",
+                "multiqc/multiqc_data/multiqc_data.json",
+                "multiqc/multiqc_data/multiqc_fastp.txt",
+                "multiqc/multiqc_data/multiqc_general_stats.txt",
+                "multiqc/multiqc_data/multiqc_modkit_summary.txt",
+                "multiqc/multiqc_data/multiqc_modtag_check.txt",
+                "multiqc/multiqc_data/multiqc_modtag_repair.txt",
+                "multiqc/multiqc_data/multiqc_sex_check.txt",
+                "multiqc/multiqc_data/multiqc_software_versions.txt",
+                "multiqc/multiqc_data/multiqc_sources.txt",
+                "multiqc/multiqc_report.html",
+                "pipeline_info",
+                "pipeline_info/nanomap_software_mqc_versions.yml",
+                "qc",
+                "qc/cramino",
+                "qc/cramino/SAMPLE1.txt",
+                "qc/cramino/SAMPLE2.txt",
+                "qc/modkit_summary",
+                "qc/modkit_summary/SAMPLE1.modkit_summary.tsv",
+                "qc/modkit_summary/SAMPLE2.modkit_summary.tsv",
+                "qc/modtag_check",
+                "qc/modtag_check/SAMPLE1.modtag_check.tsv",
+                "qc/modtag_check/SAMPLE2.modtag_check.tsv",
+                "qc/mosdepth",
+                "qc/mosdepth/SAMPLE1.mosdepth.global.dist.txt",
+                "qc/mosdepth/SAMPLE1.mosdepth.summary.txt",
+                "qc/mosdepth/SAMPLE2.mosdepth.global.dist.txt",
+                "qc/mosdepth/SAMPLE2.mosdepth.summary.txt",
+                "reference",
+                "reference/reference.mmi"
+            ],
+            [
+                "SAMPLE1.bam:md5,48975e9c93254cd6a1252f118843a484",
+                "SAMPLE1.bam.bai:md5,6562b2a3c6e9957adf201eefe26b583a",
+                "SAMPLE2.bam:md5,d40a99669f89eadc55bb6125c1a21e44",
+                "SAMPLE2.bam.bai:md5,6b2478825395fd2798ca28b7f7dbb09d",
+                "SAMPLE1.fastplong.json:md5,e6d6463d34776f0e5c46743ef02ce750",
+                "SAMPLE2.fastplong.json:md5,a40e901938614d385a850788bf98ea77",
+                "SAMPLE1.modtags_fixed.modtag_repair.tsv:md5,73c2cd79a76266bd146a2d791660a127",
+                "SAMPLE2.modtags_fixed.modtag_repair.tsv:md5,06946f2dea35bccd255058dde309d027",
+                "fastp_filtered_reads_plot.txt:md5,7f558488194cc86382bb87415896d73e",
+                "mosdepth-coverage-per-contig-multi.txt:md5,8bcdb9bed578f20ba11526c91a1cc94d",
+                "mosdepth-cumcoverage-dist-id.txt:md5,555e6b89bea9aae8debf827750d5e79e",
+                "mosdepth_cov_dist.txt:md5,cbfdd8f0050dac81012aeceb3b982ad8",
+                "mosdepth_cumcov_dist.txt:md5,cbfdd8f0050dac81012aeceb3b982ad8",
+                "mosdepth_perchrom.txt:md5,137cb689e4d8045404ce58a4b35ab001",
+                "multiqc_citations.txt:md5,08ee91a6283efe4ed9239eec9b91e7ea",
+                "multiqc_cramino.txt:md5,dddf1fe3766693116b3a3a416ceff461",
+                "multiqc_fastp.txt:md5,6fe4d6e199d258af99aa09bf0b0125c4",
+                "multiqc_general_stats.txt:md5,d1216e0b57cda3b8c57e59d227764be1",
+                "multiqc_modtag_check.txt:md5,71934a0211ba46a567811cad616d2113",
+                "multiqc_modtag_repair.txt:md5,e4ffbb92419f6ca300a687418230ee5e",
+                "multiqc_sex_check.txt:md5,75cb940b1df3f072d870ba26fee70e34",
+                "SAMPLE1.modtag_check.tsv:md5,0ec78e0a0a9637b4f4f526ad088e0e88",
+                "SAMPLE2.modtag_check.tsv:md5,86dbafb2ab5216d3bccdca439c2b22fe",
+                "SAMPLE1.mosdepth.global.dist.txt:md5,dc02833d5c283c7be77766f5ad642b73",
+                "SAMPLE1.mosdepth.summary.txt:md5,cf2cfc8a49fa7ac17660986e2b7041e4",
+                "SAMPLE2.mosdepth.global.dist.txt:md5,5e38010175035bafb9257b19057d664e",
+                "SAMPLE2.mosdepth.summary.txt:md5,50dc67bfc82f2241fff95a9f7447c84e",
+                "reference.mmi:md5,344a99d3c6c251d441842831adba6f46"
+            ],
+            [
+                "File name\tSAMPLE1.bam",
+                "Number of alignments\t329",
+                "% from total reads\t100.00",
+                "Number of reads\t300",
+                "Yield [Gb]\t0.00",
+                "Mean coverage\t10.35",
+                "Yield [Gb] (>25kb)\t0.00",
+                "N50\t4226",
+                "N75\t3120",
+                "Median length\t3506.50",
+                "Mean length\t3460.18",
+                "N50 aligned\t3692",
+                "N75 aligned\t2595",
+                "Median length aligned\t2889.00",
+                "Mean length aligned\t3144.40",
+                "Median identity\t99.00",
+                "Mean identity\t98.99",
+                "Modal identity\t99.0",
+                "# Normalized read count per chromosome",
+                "chrA\t0.85",
+                "chrB\t1.15",
+                "Path\tSAMPLE1.bam"
+            ],
+            [
+                "File name\tSAMPLE2.bam",
+                "Number of alignments\t329",
+                "% from total reads\t100.00",
+                "Number of reads\t300",
+                "Yield [Gb]\t0.00",
+                "Mean coverage\t10.62",
+                "Yield [Gb] (>25kb)\t0.00",
+                "N50\t4331",
+                "N75\t3268",
+                "Median length\t3682.50",
+                "Mean length\t3553.23",
+                "N50 aligned\t3863",
+                "N75 aligned\t2718",
+                "Median length aligned\t2967.00",
+                "Mean length aligned\t3229.19",
+                "Median identity\t99.00",
+                "Mean identity\t98.99",
+                "Modal identity\t99.0",
+                "# Normalized read count per chromosome",
+                "chrA\t0.84",
+                "chrB\t1.16",
+                "Path\tSAMPLE2.bam"
+            ],
+            {
+                "mod_bases": "C",
+                "count_reads_C": "300",
+                "total_reads_used": "300"
+            },
+            {
+                "mod_bases": "C",
+                "count_reads_C": "300",
+                "total_reads_used": "300"
+            }
+        ],
+        "timestamp": "2026-12-16T19:47:56.390649",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.10.8"
+        }
+    }
+}

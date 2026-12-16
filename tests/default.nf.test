@@ -1,30 +1,72 @@
 nextflow_pipeline {
 
-    name "Test pipeline"
+    name "Test pipeline: DNA"
     script "../main.nf"
     tag "pipeline"
+    tag "dna"
 
     test("-profile test") {
 
         when {
             params {
+                input  = TestData.samplesheet('samplesheet.csv', baseDir, launchDir)
                 outdir = "$outputDir"
             }
         }
 
         then {
-            // stable_path: All files + folders in ${params.outdir}/ with a stable path (including file name)
+            // stable_path: all files + folders in ${params.outdir}/ with a stable path (including file name)
             def stable_path = getAllFilesFromDir(params.outdir, relative: true, includeDir: true, ignore: ['pipeline_info/*.{html,json,txt}'])
-            // stable_content: All files in ${params.outdir}/ with stable content
+            // stable_content: all files in ${params.outdir}/ with stable content (see tests/.nftignore)
             def stable_content = getAllFilesFromDir(params.outdir, ignoreFile: 'tests/.nftignore')
-            assert workflow.success
+            def modtags = TestData.tsv("$outputDir/qc/modtag_check/SAMPLE1.modtag_check.tsv")[0]
+            def mC = TestData.modkitFraction("$outputDir/qc/modkit_summary/SAMPLE1.modkit_summary.tsv", 'C', 'm')
             assertAll(
+                { assert workflow.success },
+                // tag repair: no read left with MN != read length
+                { assert modtags.primary_MN_mismatch == '0' },
+                { assert modtags.supplementary_MN_mismatch == '0' },
+                // the test reads are ~67% 5mC
+                { assert mC > 0.6 && mC < 0.75 },
                 { assert snapshot(
-                    // pipeline versions.yml file for multiqc from which Nextflow version is removed because we test pipelines on multiple Nextflow versions
+                    // versions, without the Nextflow version (tests may run on several Nextflow versions)
                     removeNextflowVersion("$outputDir/pipeline_info/nanomap_software_mqc_versions.yml"),
-                    // All stable path name, with a relative path
                     stable_path,
-                    // All files with stable contents
+                    stable_content,
+                    // outputs that change between runs, without the parts that change
+                    TestData.cramino("$outputDir/qc/cramino/SAMPLE1.txt"),
+                    TestData.cramino("$outputDir/qc/cramino/SAMPLE2.txt"),
+                    TestData.modkitSummary("$outputDir/qc/modkit_summary/SAMPLE1.modkit_summary.tsv"),
+                    TestData.modkitSummary("$outputDir/qc/modkit_summary/SAMPLE2.modkit_summary.tsv")
+                ).match() }
+            )
+        }
+    }
+
+    test("-profile test --output_format cram") {
+
+        when {
+            params {
+                input         = TestData.samplesheet('samplesheet.csv', baseDir, launchDir)
+                outdir        = "$outputDir"
+                output_format = 'cram'
+            }
+        }
+
+        then {
+            def stable_path = getAllFilesFromDir(params.outdir, relative: true, includeDir: true, ignore: ['pipeline_info/*.{html,json,txt}'])
+            def stable_content = getAllFilesFromDir(params.outdir, ignoreFile: 'tests/.nftignore')
+            assertAll(
+                { assert workflow.success },
+                // the CRAM (+ the FASTA needed to read it) replaces the BAM in alignment/
+                { assert path("$outputDir/alignment/SAMPLE1.cram").exists() },
+                { assert path("$outputDir/alignment/SAMPLE1.cram.crai").exists() },
+                { assert !path("$outputDir/alignment/SAMPLE1.bam").exists() },
+                // QC still reads the BAM, so the results match the BAM run
+                { assert TestData.cramino("$outputDir/qc/cramino/SAMPLE1.txt").contains('Number of reads\t300') },
+                { assert snapshot(
+                    removeNextflowVersion("$outputDir/pipeline_info/nanomap_software_mqc_versions.yml"),
+                    stable_path,
                     stable_content
                 ).match() }
             )

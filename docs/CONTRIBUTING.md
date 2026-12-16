@@ -47,14 +47,19 @@ Once you have made your changes, run the pipeline with nf-test to test them loca
 For additional information, use the `--verbose` flag to view the Nextflow console log output.
 
 ```bash
-nf-test test --tag test --profile +docker --verbose
+nf-test test --profile +docker --verbose
 ```
+
+The tests are in `tests/`: `default.nf.test` (DNA, BAM and CRAM output), `rna.nf.test` (cDNA and
+direct RNA) and `pdx.nf.test` (host read removal). Run one group with `--tag dna`, `--tag rna` or
+`--tag pdx`. Outputs that change between runs (timestamps, logs, CRAM headers, modkit call counts)
+are listed in `tests/.nftignore` and checked in other ways in the test files.
 
 If you have added new functionality, ensure you update the test assertions in the `.nf.test` files in the `tests/` directory.
 Update the snapshots with the following command:
 
 ```bash
-nf-test test --tag test --profile +docker --verbose --update-snapshots
+nf-test test --profile +docker --verbose --update-snapshot
 ```
 
 When you create a pull request with changes, GitHub Actions will run automatic tests.
