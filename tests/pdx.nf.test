@@ -38,4 +38,49 @@ nextflow_pipeline {
             )
         }
     }
+
+    // --minimap2_index: tests/data/reference.mmi (reference alone) and reference_host.combined.mmi
+    // (reference + host, host_* contigs), built as in tests/data/make_test_data.sh
+
+    test("prebuilt combined index with --host_fasta: runs, host reads removed") {
+
+        when {
+            params {
+                input          = TestData.samplesheet('samplesheet_pdx.csv', baseDir, launchDir)
+                outdir         = "$outputDir"
+                minimap2_index = "${baseDir}/tests/data/reference_host.combined.mmi"
+            }
+        }
+
+        then {
+            def host = TestData.tsv("$outputDir/qc/host_filter/PDX1.host_filter.tsv")[0]
+            assertAll(
+                { assert workflow.success },
+                { assert !workflow.trace.tasks().any { it.name.contains('COMBINE_REFERENCE') || it.name.contains('MINIMAP2_INDEX') } },
+                // same result as building the combined index in the run (test above)
+                { assert host.mapped_primary_reads == '160' },
+                { assert host.host_reads_removed == '60' }
+            )
+        }
+    }
+
+    test("prebuilt reference index with --host_fasta: stops before alignment") {
+
+        when {
+            params {
+                input          = TestData.samplesheet('samplesheet_pdx.csv', baseDir, launchDir)
+                outdir         = "$outputDir"
+                minimap2_index = "${baseDir}/tests/data/reference.mmi"
+            }
+        }
+
+        then {
+            def log = (workflow.stdout + workflow.stderr).join('\n')
+            assertAll(
+                { assert workflow.failed },
+                { assert log.contains('has no host_* contigs') },
+                { assert !workflow.trace.tasks().any { it.name.contains('MINIMAP2_ALIGN') } }
+            )
+        }
+    }
 }

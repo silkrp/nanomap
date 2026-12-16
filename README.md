@@ -138,7 +138,7 @@ The pipeline stops, or warns, instead of producing BAMs that look fine but are n
 
 - **Modification tags:** after alignment, the first 100,000 primary and supplementary records of each BAM are checked for MN equal to the sequence length. Any mismatch is a warning in the log and in MultiQC.
 - **Samples without modification calls:** reported as a warning (0 reads with calls), e.g. a sample basecalled without a modification model.
-- **Host index:** with `--host_fasta`, the run stops if `--minimap2_index` is a reference-only index (nothing would be filtered). Without `--host_fasta`, it stops if the index contains host contigs (host reads would be kept).
+- **Host index:** a prebuilt `--minimap2_index` is checked before any sample is aligned. With `--host_fasta`, the run stops if it is a reference-only index (nothing would be filtered); without `--host_fasta`, it stops if the index contains host contigs (host reads would be kept).
 - **Inputs and parameters** are validated against the [schema](nextflow_schema.json) before anything runs (file types, modes, presets).
 
 ## Output
