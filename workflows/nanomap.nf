@@ -12,6 +12,7 @@ include { RESCUE_UNREPAIRED      } from '../modules/local/rescue_unrepaired/main
 include { GTF2BED                } from '../modules/local/gtf2bed/main'
 include { COMBINE_REFERENCE      } from '../modules/local/combine_reference/main'
 include { HOST_FILTER            } from '../modules/local/host_filter/main'
+include { CHECK_NO_HOST          } from '../modules/local/check_no_host/main'
 include { MINIMAP2_INDEX         } from '../modules/nf-core/minimap2/index/main'
 include { MINIMAP2_ALIGN         } from '../modules/nf-core/minimap2/align/main'
 include { SAMTOOLS_VIEW as BAM_TO_CRAM } from '../modules/nf-core/samtools/view/main'
@@ -155,6 +156,10 @@ workflow NANOMAP {
                 .map { _meta, tsv -> tsv.readLines()[1] }
                 .collectFile(name: 'host_filter_mqc.tsv', seed: host_header, newLine: true, sort: true)
         )
+    } else if (minimap2_index) {
+        // a prebuilt index could be a combined reference + host one: stop if host contigs are present
+        CHECK_NO_HOST(ch_bam)
+        ch_bam = CHECK_NO_HOST.out.bam
     }
 
     //

@@ -30,6 +30,13 @@ process HOST_FILTER {
     """
     set -o pipefail
 
+    # guard: the BAM must come from the combined reference (host contigs named host_*)
+    if ! samtools view -H ${bam} | grep -q \$'^@SQ\\tSN:host_'; then
+        echo "ERROR: ${bam.name} has no host_* contigs, so it was not aligned to the combined reference + host genome." >&2
+        echo "With --host_fasta and --minimap2_index, the index must be the combined one saved by a --host_fasta --save_reference run (reference/*.combined.mmi)." >&2
+        exit 1
+    fi
+
     # reads whose primary alignment is on the host
     samtools view --threads ${task.cpus} -F 0x904 ${bam} \\
         | awk -v FS='\\t' '\$3 ~ /^host_/ { print \$1 }' > host_reads.txt
