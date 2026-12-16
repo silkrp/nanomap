@@ -1,6 +1,6 @@
 {
     "$schema": "https://json-schema.org/draft/2020-12/schema",
-    "$id": "https://raw.githubusercontent.com/silkrp/nanomap/master/assets/schema_input.json",
+    "$id": "https://raw.githubusercontent.com/silkrp/nanomap/main/assets/schema_input.json",
     "title": "silkrp/nanomap pipeline - params.input schema",
     "description": "Schema for the file provided with params.input. One row per input file; rows with the same sample name are merged.",
     "type": "array",
