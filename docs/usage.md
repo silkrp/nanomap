@@ -40,6 +40,12 @@ After fastplong trimming, the tags are repaired with `modkit repair` so that the
 
 Give the reference with `--fasta` (or `--genome` with iGenomes). The minimap2 index is built with the same preset as the alignment (`--minimap2_preset`, default `lr:hq`). To save time on later runs, save it with `--save_reference` and pass it back with `--minimap2_index`. A prebuilt index must have been made with the same preset (`minimap2 -x lr:hq -d ref.mmi ref.fa`).
 
+### Xenograft (PDX) samples: host read removal
+
+For patient-derived xenografts, give the host genome with `--host_fasta` (e.g. mouse GRCm39). Reads are then aligned to the reference and the host genome together (host contigs renamed `host_*`), so host reads map to the host instead of to conserved regions of the reference, where they would look like copy-number gains, variants or breakpoints. Reads whose primary alignment is on the host are removed, together with the host contigs, so the final BAM looks like an alignment to the reference alone. The share of host reads per sample is reported in MultiQC (`qc/host_filter/`).
+
+The combined index is larger (e.g. human + mouse is about twice the size of human alone) and is built in every run unless you save it with `--save_reference` and pass it back with `--minimap2_index`.
+
 ### RNA (`--mode`)
 
 `--mode` sets how the reads are aligned:
@@ -55,6 +61,10 @@ The RNA modes use annotated splice junctions (minimap2 `--junc-bed`) from `--gtf
 To find out which kind of reads you have, look at the basecalling model in a read's RG tag (`zcat reads.fastq.gz | head -1`): `rna004_...` models are direct RNA; cDNA is basecalled with a DNA model (`dna_r10.4.1_...`).
 
 The minimap2 index depends on the mode (`--minimap2_preset`, and `-k14` for direct RNA), so a prebuilt `--minimap2_index` must have been built for the same mode.
+
+### Read length filter
+
+`--min_read_length` discards reads shorter than this many bases during fastplong filtering (fastplong's default is 20 bp). Very short ONT reads map less uniquely and rarely span structural variants; 500-1000 bp is a common cut-off for whole-genome data.
 
 ### BAM or CRAM output
 

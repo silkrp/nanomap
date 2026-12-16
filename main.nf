@@ -51,6 +51,7 @@ workflow SILKRP_NANOMAP {
     NANOMAP (
         samplesheet,
         params.fasta,
+        params.host_fasta,
         params.gtf,
         params.junc_bed,
         params.minimap2_index,

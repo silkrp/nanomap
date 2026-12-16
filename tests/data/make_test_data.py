@@ -8,13 +8,24 @@ Make the small test dataset in tests/data/ (deterministic).
   sample2_run2.fastq.gz    second run of sample 2
   genes.gtf                3 multi-exon genes on chrB (for --mode cdna / direct_rna)
   rna.fastq.gz             cDNA-like reads from those transcripts (both strands, no tags)
+  host.fa                  "mouse" genome for --host_fasta: contigs named like the reference
+                           (chrA, chrB) to test name clashes; host chrA 10-20 kb is a copy of
+                           reference chrA 10-20 kb with 5% divergence (a conserved region)
+  pdx.fastq.gz             xenograft sample: 100 reference reads + 60 host reads (20 of them
+                           from the conserved region), read names say which genome
 
 Reads are reference substrings (either strand) with ~1% substitutions. Some reads start with
 an ONT adapter sequence (for fastplong to trim) and some are chimeric (two regions joined),
 so they give supplementary alignments. MM/ML describe 5hmC (C+h) and 5mC (C+m) calls on
 every C of the read as sequenced; MN is the read length.
 """
-import gzip, random
+import gzip, io, random
+
+
+def gz_text(path):
+    """gzip text writer with a fixed timestamp, so regenerated files are byte-identical"""
+    return io.TextIOWrapper(gzip.GzipFile(path, mode="wb", mtime=0))
+
 
 random.seed(42)
 COMP = str.maketrans("ACGT", "TGCA")
@@ -76,7 +87,7 @@ def region(min_len, max_len):
 
 
 def write_reads(path, prefix, n, run_id):
-    with gzip.open(path, "wt") as fh:
+    with gz_text(path) as fh:
         for i in range(n):
             if i % 10 == 0:   # chimera -> supplementary alignment
                 seq = region(1500, 3000) + region(1500, 3000)
@@ -103,7 +114,7 @@ with open("genes.gtf", "w") as fh:
         for start, end in exons:
             fh.write(f"chrB\ttest\texon\t{start + 1}\t{end}\t.\t{strand}\t.\t{attrs}\n")
 
-with gzip.open("rna.fastq.gz", "wt") as fh:
+with gz_text("rna.fastq.gz") as fh:
     for i in range(200):
         strand, exons = random.choice(list(GENES.values()))
         tx = "".join(ref["chrB"][a:b] for a, b in exons)
@@ -114,3 +125,38 @@ with gzip.open("rna.fastq.gz", "wt") as fh:
             seq = rc(seq)
         seq = mutate(seq)
         fh.write(f"@rnaread_{i:04d}\n{seq}\n+\n" + "".join(chr(33 + random.randint(15, 40)) for _ in seq) + "\n")
+
+
+# ---- xenograft (PDX) test data: host genome and a mixed sample ----
+host = {"chrA": "".join(random.choice("ACGT") for _ in range(50000)),
+        "chrB": "".join(random.choice("ACGT") for _ in range(30000))}
+conserved = mutate(ref["chrA"][10000:20000], rate=0.05)
+host["chrA"] = host["chrA"][:10000] + conserved + host["chrA"][20000:]
+with open("host.fa", "w") as fh:
+    for name, seq in host.items():
+        fh.write(f">{name}\n")
+        for i in range(0, len(seq), 60):
+            fh.write(seq[i:i + 60] + "\n")
+
+
+def host_region(min_len, max_len, conserved_only=False):
+    if conserved_only:
+        chrom, lo, hi = "chrA", 10000, 20000
+    else:
+        chrom = random.choice(list(host))
+        lo, hi = 0, len(host[chrom])
+    length = random.randint(min_len, min(max_len, hi - lo))
+    start = random.randint(lo, hi - length)
+    s = host[chrom][start:start + length]
+    return s if random.random() < 0.5 else rc(s)
+
+
+with gz_text("pdx.fastq.gz") as fh:
+    reads = [("graft", region(1000, 6000)) for _ in range(100)]
+    reads += [("host", host_region(1000, 6000)) for _ in range(40)]
+    reads += [("hostconserved", host_region(1000, 6000, conserved_only=True)) for _ in range(20)]
+    for i, (origin, seq) in enumerate(reads):
+        seq = mutate(seq)
+        tags = [f"qs:f:{random.uniform(12, 25):.2f}"] + mod_tags(seq)
+        fh.write(f"@pdx_{origin}_{i:04d}\t" + "\t".join(tags) + "\n")
+        fh.write(seq + "\n+\n" + "".join(chr(33 + random.randint(15, 40)) for _ in seq) + "\n")

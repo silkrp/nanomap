@@ -13,7 +13,8 @@ The pipeline is built using [Nextflow](https://www.nextflow.io/) and processes d
 - [Alignment](#alignment) - sorted, indexed BAM per sample
 - [fastplong](#fastplong) - read trimming and filtering
 - [Modification tag repair](#modification-tag-repair) - MM/ML/MN tags of trimmed reads
-- [Alignment QC](#alignment-qc) - cramino, sex check, mosdepth and modification tag check
+- [Host read removal](#host-read-removal) - xenograft samples (`--host_fasta`) only
+- [Alignment QC](#alignment-qc) - cramino, sex check, mosdepth, modification tag check and modification call summary
 - [Reference](#reference) - minimap2 index (only with `--save_reference`)
 - [MultiQC](#multiqc) - Aggregate report describing results and QC from the whole pipeline
 - [Pipeline information](#pipeline-information) - Report metrics generated during the workflow execution
@@ -60,6 +61,18 @@ With `--output_format cram` the alignments are published as CRAM instead (typica
 
 fastplong trims the read sequence but not its MM/ML/MN tags, which then no longer match the read: `modkit` fails or puts calls on the wrong bases. [`modkit repair`](https://github.com/nanoporetech/modkit) projects the tags of each untrimmed read onto its trimmed version. Reads it cannot repair (for example data without modified-base calls) are kept, with these tags removed. Skipped with `--skip_modtag_repair` or `--skip_fastplong`, or when `--keep_tags` does not include MM.
 
+### Host read removal
+
+<details markdown="1">
+<summary>Output files</summary>
+
+- `qc/host_filter/`
+  - `<sample>.host_filter.tsv`: mapped primary reads, host reads removed, host (%) and graft supplementary alignments on the host that were removed.
+
+</details>
+
+Only with `--host_fasta` (xenograft samples). Reads are aligned to the reference + host genome; reads whose primary alignment is on the host are removed from the BAM, as are graft reads' supplementary alignments to the host and the host contigs in the header (and host entries in SA tags). The published BAM therefore contains only reference contigs. The MultiQC table shows the host (%) per sample.
+
 ### Alignment QC
 
 <details markdown="1">
@@ -69,6 +82,8 @@ fastplong trims the read sequence but not its MM/ML/MN tags, which then no longe
   - `<sample>.txt`: read count, yield, read N50 and length, identity and mean coverage, and (DNA) the normalised read count per chromosome used for the sex check.
 - `qc/modtag_check/`
   - `<sample>.modtag_check.tsv`: number of primary and supplementary records checked (first 100,000 of each), how many have an MN tag, and how many have MN different from the sequence length (should be 0).
+- `qc/modkit_summary/`
+  - `<sample>.modkit_summary.tsv`: modkit summary of ~10,000 sampled reads (calls and fractions per modification).
 - `qc/mosdepth/`
   - `<sample>.mosdepth.summary.txt`: coverage per contig and genome-wide.
   - `<sample>.mosdepth.global.dist.txt`: cumulative coverage distribution.
@@ -76,6 +91,8 @@ fastplong trims the read sequence but not its MM/ML/MN tags, which then no longe
 </details>
 
 [cramino](https://github.com/wdecoster/cramino) summarises the reads and alignments of each BAM; the main numbers are in a MultiQC table. [mosdepth](https://github.com/brentp/mosdepth) (`-n --fast-mode`) measures coverage. **Sex check** (DNA only): from the cramino per-chromosome read counts (`--karyotype`), the read density of chrX and chrY is divided by that of the median autosome. A female sample (XX) gives about 1.0 for chrX and 0 for chrY; a male sample (XY) about 0.5 for chrX and 0.3-0.5 for chrY (much of chrY cannot be mapped uniquely). The MultiQC table shows both ratios and the inferred sex (XX, XY, X0 for one X and no Y, or unclear). Tumours and cell lines are often aneuploid or have lost chrY, so use it as a guide, for example to spot sample swaps against the expected sex. It needs a human reference with chr1-22 and chrX (with or without the `chr` prefix); otherwise it reports NA.
+
+**Modification calls** ([modkit summary](https://github.com/nanoporetech/modkit), ~10,000 sampled reads): the percentage of passing calls for each modification (e.g. 5mC and 5hmC for DNA, m6A or pseU for direct RNA) and of unmodified bases. This is QC only, to catch a sample basecalled without a modification model (0 reads with calls, also reported as a warning in the log) or with a different model from the rest of a batch. Methylation itself is called downstream (e.g. `modkit pileup`). Skipped with `--skip_modkit_summary`, and for `--mode cdna`.
 
 The modification tag check confirms that the MM/ML tags in the final BAM describe the stored sequences (MN equal to the sequence length); a mismatch is also reported as a warning in the Nextflow log. Skipped with `--skip_cramino` / `--skip_mosdepth` / `--skip_modtag_check`. For `--mode cdna` / `direct_rna`, cramino runs with `--spliced` and mosdepth is skipped; the tag check is skipped for cDNA.
 
@@ -85,6 +102,7 @@ The modification tag check confirms that the MM/ML tags in the final BAM describ
 <summary>Output files</summary>
 
 - `reference/`
+  - `<fasta>_<host>.combined.fa`: reference + host genome (host contigs renamed `host_*`), with `--host_fasta`.
   - `<gtf>.junctions.bed`: annotated junctions (BED12) made from `--gtf` for spliced alignment (RNA modes).
   - `<fasta>.mmi`: minimap2 index built with `--minimap2_preset`. Saved with `--save_reference`; pass it to later runs with `--minimap2_index`.
 

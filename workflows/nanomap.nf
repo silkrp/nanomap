@@ -10,6 +10,8 @@ include { NAMESORT_READS as NAMESORT_TRIMMED   } from '../modules/local/namesort
 include { MODKIT_REPAIR          } from '../modules/nf-core/modkit/repair/main'
 include { RESCUE_UNREPAIRED      } from '../modules/local/rescue_unrepaired/main'
 include { GTF2BED                } from '../modules/local/gtf2bed/main'
+include { COMBINE_REFERENCE      } from '../modules/local/combine_reference/main'
+include { HOST_FILTER            } from '../modules/local/host_filter/main'
 include { MINIMAP2_INDEX         } from '../modules/nf-core/minimap2/index/main'
 include { MINIMAP2_ALIGN         } from '../modules/nf-core/minimap2/align/main'
 include { SAMTOOLS_VIEW as BAM_TO_CRAM } from '../modules/nf-core/samtools/view/main'
@@ -31,6 +33,7 @@ workflow NANOMAP {
     take:
     ch_samplesheet // channel: [ meta, [ reads ] ] - FASTQ.gz and/or unaligned BAM, one or more per sample
     fasta          // string: reference FASTA
+    host_fasta     // string: optional host (e.g. mouse) FASTA for xenograft samples
     gtf            // string: optional gene annotation (spliced alignment)
     junc_bed       // string: optional BED12 of annotated junctions (spliced alignment)
     minimap2_index // string: optional prebuilt minimap2 index (.mmi)
@@ -101,8 +104,15 @@ workflow NANOMAP {
     if (minimap2_index) {
         ch_index = channel.value([[id: file(minimap2_index).simpleName], file(minimap2_index, checkIfExists: true)])
     } else {
+        // Xenografts (--host_fasta): align to graft + host together, so that host reads map to
+        // the host genome instead of to conserved graft regions; HOST_FILTER removes them below
+        def ch_index_fasta = ch_fasta
+        if (host_fasta) {
+            COMBINE_REFERENCE(ch_fasta, file(host_fasta, checkIfExists: true))
+            ch_index_fasta = COMBINE_REFERENCE.out.fasta.collect()
+        }
         // Built with the same preset as the alignment: a prebuilt index fixes k/w for minimap2
-        MINIMAP2_INDEX(ch_fasta)
+        MINIMAP2_INDEX(ch_index_fasta)
         ch_index = MINIMAP2_INDEX.out.index.collect()
     }
 
@@ -127,6 +137,27 @@ workflow NANOMAP {
     def ch_bam = MINIMAP2_ALIGN.out.bam.join(MINIMAP2_ALIGN.out.index, failOnMismatch: true, failOnDuplicate: true)
 
     //
+    // MODULE: Remove host reads (--host_fasta): reads whose best alignment is to the host genome,
+    // graft reads' supplementary alignments to the host, and the host contigs from the header
+    //
+    if (host_fasta) {
+        HOST_FILTER(ch_bam)
+        ch_bam = HOST_FILTER.out.bam
+        def host_header = [
+            "# id: 'host_filter'",
+            "# section_name: 'Host read removal'",
+            "# description: 'Xenograft samples aligned to the graft + host (--host_fasta) reference: reads whose primary alignment was on the host genome were removed. Host (%) is the share of mapped primary reads.'",
+            "# plot_type: 'table'",
+            "Sample\tMapped primary reads\tHost reads removed\tHost (%)\tGraft supplementary alignments on host removed",
+        ].join('\n')
+        ch_multiqc_files = ch_multiqc_files.mix(
+            HOST_FILTER.out.stats
+                .map { _meta, tsv -> tsv.readLines()[1] }
+                .collectFile(name: 'host_filter_mqc.tsv', seed: host_header, newLine: true, sort: true)
+        )
+    }
+
+    //
     // MODULE: Convert to CRAM (--output_format cram). QC below still reads the BAM in the work dir;
     // only the CRAM is published. Reading the CRAM later needs the same reference FASTA.
     //
@@ -145,13 +176,16 @@ workflow NANOMAP {
     //
     // SUBWORKFLOW: Alignment QC (cramino, mosdepth, modification tag check)
     //
+    // modification QC only makes sense when MM/ML tags are kept (and never for cDNA)
     def keep_tags = params.keep_tags.tokenize(',')*.trim()
+    def has_mod_tags = params.mode != 'cdna' && (keep_tags.contains('*') || keep_tags.contains('MM'))
     BAM_QC(
         ch_bam,
         params.skip_cramino,
         params.skip_mosdepth || params.mode != 'dna',  // genome coverage is not meaningful for RNA
-        params.skip_modtag_check || params.mode == 'cdna' || !(keep_tags.contains('*') || keep_tags.contains('MM')),
+        params.skip_modtag_check || !has_mod_tags,
         params.mode == 'dna',  // sex check: RNA read counts reflect expression, not copy number
+        params.skip_modkit_summary || !has_mod_tags,
     )
     ch_multiqc_files = ch_multiqc_files.mix(BAM_QC.out.multiqc_files)
 

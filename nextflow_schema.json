@@ -133,6 +133,16 @@
                     "pattern": "^\\S+\\.bed$",
                     "fa_icon": "fas fa-code-branch",
                     "description": "BED12 of annotated junctions for minimap2 --junc-bed (instead of --gtf)."
+                },
+                "host_fasta": {
+                    "type": "string",
+                    "format": "file-path",
+                    "exists": true,
+                    "pattern": "^\\S+\\.(fa|fasta|fna)(\\.gz)?$",
+                    "mimetype": "text/plain",
+                    "fa_icon": "fas fa-paw",
+                    "description": "Host genome FASTA (e.g. mouse) for xenograft (PDX) samples: reads that map better to the host are removed.",
+                    "help_text": "The reads are aligned to the reference and the host genome together (host contigs renamed host_*), so host reads map to the host instead of to conserved regions of the reference, where they would look like copy-number gains, variants or breakpoints. Reads whose primary alignment is on the host are then removed, with the host contigs, from the BAM; the share of host reads is reported in MultiQC. Use the same host strain's genome where possible (e.g. GRCm39 for mouse). A prebuilt --minimap2_index must be of the combined reference (save it with --save_reference)."
                 }
             }
         },
@@ -308,6 +318,13 @@
                     "fa_icon": "fas fa-forward",
                     "description": "Skip fastplong read trimming / filtering (reads are aligned as they are)."
                 },
+                "min_read_length": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "fa_icon": "fas fa-ruler-horizontal",
+                    "description": "Discard reads shorter than this (bp) during fastplong filtering. Default: fastplong's own (20 bp).",
+                    "help_text": "Passed to fastplong as --length_required. Very short ONT reads map less uniquely and rarely span structural variants; 500-1000 bp is a common cut-off for whole-genome data. Has no effect with --skip_fastplong."
+                },
                 "skip_modtag_repair": {
                     "type": "boolean",
                     "default": false,
@@ -379,6 +396,12 @@
                     "default": false,
                     "fa_icon": "fas fa-forward",
                     "description": "Skip the check that the MM/ML/MN tags match the aligned reads (MN equal to the read length, first 100,000 primary and supplementary records)."
+                },
+                "skip_modkit_summary": {
+                    "type": "boolean",
+                    "default": false,
+                    "fa_icon": "fas fa-forward",
+                    "description": "Skip the modification-call summary (modkit summary on ~10,000 reads: % 5mC / 5hmC etc. per sample). Always skipped for --mode cdna."
                 }
             }
         }

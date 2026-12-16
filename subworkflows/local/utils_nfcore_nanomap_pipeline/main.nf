@@ -168,7 +168,8 @@ def validateInputParameters() {
         log.warn("--mode ${params.mode} without --gtf or --junc_bed: spliced alignment will not use annotated junctions.")
     }
     if (params.minimap2_index) {
-        log.warn("Using the prebuilt minimap2 index ${params.minimap2_index}: it must have been built with the preset used for --mode ${params.mode} (see docs/usage.md).")
+        def host_note = params.host_fasta ? ', and on the combined reference (saved by an earlier run with --host_fasta --save_reference)' : ''
+        log.warn("Using the prebuilt minimap2 index ${params.minimap2_index}: it must have been built with the preset used for --mode ${params.mode}${host_note} (see docs/usage.md).")
     }
 }
 

@@ -1,10 +1,12 @@
 //
 // Alignment QC: cramino (read / alignment summary, and a sex check from its per-chromosome
-// read counts), mosdepth (coverage) and a check that the modification tags match the reads
+// read counts), mosdepth (coverage), a check that the modification tags match the reads, and
+// the fraction of each base modification (modkit summary)
 //
-include { CRAMINO      } from '../../../modules/nf-core/cramino/main'
-include { MOSDEPTH     } from '../../../modules/nf-core/mosdepth/main'
-include { MODTAG_CHECK } from '../../../modules/local/modtag_check/main'
+include { CRAMINO        } from '../../../modules/nf-core/cramino/main'
+include { MOSDEPTH       } from '../../../modules/nf-core/mosdepth/main'
+include { MODTAG_CHECK   } from '../../../modules/local/modtag_check/main'
+include { MODKIT_SUMMARY } from '../../../modules/local/modkit_summary/main'
 
 // cramino text output keys (one "key<TAB>value" per line) -> MultiQC column names
 def craminoColumns() {
@@ -54,6 +56,23 @@ def inferSex(Map stats) {
     return [String.format('%.2f', x), String.format('%.2f', y), call]
 }
 
+// modkit summary --tsv ("key<TAB>value") -> [ reads with calls, [ column name: % of calls ] ]
+// Keys look like C_pass_frac_modified_m / C_pass_frac_unmodified (pass calls only).
+def modkitSummaryColumns(Map stats) {
+    def names = [m: '5mC', h: '5hmC', a: '6mA/m6A', '17802': 'pseU', '17596': 'inosine']
+    def columns = [:]
+    stats.each { key, value ->
+        def matcher = key =~ /^([ACGTU])_pass_frac_(modified_(.+)|unmodified)$/
+        if (matcher.matches()) {
+            def base = matcher.group(1)
+            def code = matcher.group(3)
+            def name = code ? "${names.get(code, "${base}+${code}")} (%)" : "Unmodified ${base} (%)"
+            columns[name.toString()] = String.format('%.1f', (value as double) * 100)
+        }
+    }
+    return [stats.get('total_reads_used', '0'), columns]
+}
+
 workflow BAM_QC {
 
     take:
@@ -62,6 +81,7 @@ workflow BAM_QC {
     skip_mosdepth // boolean
     skip_modtag_check // boolean
     sex_check     // boolean: add the sex check table (cramino run with --karyotype; DNA only)
+    skip_modkit_summary // boolean
 
     main:
     def ch_multiqc_files = channel.empty()
@@ -134,6 +154,41 @@ workflow BAM_QC {
         ch_multiqc_files = ch_multiqc_files.mix(
             ch_check_rows.collectFile(name: 'modtag_check_mqc.tsv', seed: check_header, newLine: true, sort: true)
         )
+    }
+
+    if (!skip_modkit_summary) {
+        MODKIT_SUMMARY(ch_bam)
+        // One table for all samples: the columns depend on the modifications present
+        def ch_mods_table = MODKIT_SUMMARY.out.summary
+            .map { meta, tsv ->
+                def stats = tsv.readLines()
+                    .findAll { line -> line.contains('\t') }
+                    .collectEntries { line -> def kv = line.split('\t', 2); [(kv[0].trim()): kv[1].trim()] }
+                [meta.id] + modkitSummaryColumns(stats)
+            }
+            .toSortedList { a, b -> a[0] <=> b[0] }
+            .map { rows ->
+                def mod_columns = rows.collectMany { row -> row[2].keySet() as List }.unique()
+                // modified columns first (5mC, 5hmC, ...), unmodified last
+                mod_columns = mod_columns.findAll { col -> !col.startsWith('Unmodified') } + mod_columns.findAll { col -> col.startsWith('Unmodified') }
+                def lines = [
+                    "# id: 'modkit_summary'",
+                    "# section_name: 'Modification calls (modkit summary)'",
+                    "# description: 'Percentage of passing base-modification calls on a sample of reads (modkit summary). A sample without calls (Reads with calls = 0) was probably basecalled without a modification model.'",
+                    "# plot_type: 'table'",
+                    (['Sample', 'Reads with calls'] + mod_columns).join('\t'),
+                ]
+                rows.each { row ->
+                    def (id, n_reads, columns) = row
+                    lines << ([id, n_reads] + mod_columns.collect { col -> columns.get(col, 'NA') }).join('\t')
+                    if ((n_reads as long) == 0) {
+                        log.warn("${id}: no base-modification calls found (modkit summary). Was it basecalled with a modification model?")
+                    }
+                }
+                lines.join('\n') + '\n'
+            }
+            .collectFile(name: 'modkit_summary_mqc.tsv')
+        ch_multiqc_files = ch_multiqc_files.mix(ch_mods_table)
     }
 
     emit:

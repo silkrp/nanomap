@@ -24,7 +24,9 @@ module_order:
 custom_content:
   order:
     - modtag_repair
+    - host_filter
     - modtag_check
+    - modkit_summary
     - cramino
     - sex_check
 

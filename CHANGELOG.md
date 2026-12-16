@@ -20,6 +20,9 @@ Rebuild of the earlier nanomap pipeline (now `nanomap_old`) on the nf-core templ
 - Documentation (README, usage, output, citations).
 - `--mode dna|cdna|direct_rna`: spliced alignment for RNA (`-x splice:hq`, or `-x splice -uf -k14` for direct RNA) with annotated junctions from `--gtf` (`paftools.js gff2bed`) or `--junc_bed` (minimap2/align module patched with a junction BED input); cramino `--spliced`; mosdepth skipped for RNA; tag repair skipped for cDNA.
 - Sex check (DNA): cramino `--karyotype` per-chromosome read counts -> chrX and chrY density relative to the median autosome and an inferred sex (XX / XY / X0 / unclear) in MultiQC.
+- `--host_fasta`: host read removal for xenograft (PDX) samples. Reads are aligned to the reference + host genome (host contigs `host_*`); HOST_FILTER removes reads whose primary alignment is on the host, graft supplementary alignments on the host, host SA entries and host contigs; % host per sample in MultiQC. `test_pdx` profile.
+- `--min_read_length` (fastplong `--length_required`).
+- Modification call summary (local MODKIT_SUMMARY, modkit summary on ~10,000 reads): % of each modification per sample in MultiQC, with a warning for samples without calls; `--skip_modkit_summary`.
 - `--output_format cram`: publish CRAM (samtools view, reference-based compression) instead of BAM; QC runs on the BAM before conversion.
 - `--secondary=no` by default (`--keep_secondary` to keep secondary alignments).
 - Modification tag check on the final BAMs (MN equal to sequence length; MultiQC table and log warning); `--skip_modtag_check`.
