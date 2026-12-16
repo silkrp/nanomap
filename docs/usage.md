@@ -170,9 +170,9 @@ They are loaded in sequence, so later profiles can overwrite earlier profiles.
 
 If `-profile` is not specified, the pipeline will run locally and expect all software to be installed and available on the `PATH`. This is _not_ recommended, since it can lead to different results on different machines dependent on the computer environment.
 
-- `test`
-  - A profile with a complete configuration for automated testing
-  - Includes links to test data so needs no other parameters
+- `test`, `test_rna`, `test_pdx`
+  - Complete configurations for testing DNA, RNA (cDNA) and xenograft (host read removal) runs on the small dataset in `tests/data/`
+  - Need no other parameters, but must be run from a clone of the repository (the test samplesheets use relative paths): `nextflow run . -profile test,docker --outdir results_test`
 - `docker`
   - A generic configuration profile to be used with [Docker](https://docker.com/)
 - `singularity`
