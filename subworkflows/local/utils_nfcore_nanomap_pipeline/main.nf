@@ -161,10 +161,14 @@ workflow PIPELINE_COMPLETION {
 //
 def validateInputParameters() {
     genomeExistsError()
-    if (!params.fasta) {
+    // main.nf fills params.fasta / params.gtf from --genome after this file is included,
+    // and included files keep their own copy of params, so look the --genome values up here too.
+    def fasta = params.containsKey('fasta') ? params.fasta : getGenomeAttribute('fasta')
+    def gtf   = params.containsKey('gtf')   ? params.gtf   : getGenomeAttribute('gtf')
+    if (!fasta) {
         error("A reference genome is required: use --fasta <genome.fa> or --genome <igenomes key>.")
     }
-    if (params.mode != 'dna' && !params.junc_bed && !params.gtf) {
+    if (params.mode != 'dna' && !params.junc_bed && !gtf) {
         log.warn("--mode ${params.mode} without --gtf or --junc_bed: spliced alignment will not use annotated junctions.")
     }
     if (params.minimap2_index) {
