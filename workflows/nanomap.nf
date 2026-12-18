@@ -100,7 +100,7 @@ workflow NANOMAP {
     //
     // Reference and minimap2 index
     //
-    def ch_fasta = channel.value([[id: file(fasta).simpleName], file(fasta, checkIfExists: true)])
+    def ch_fasta = channel.value([[id: genomeName(fasta)], file(fasta, checkIfExists: true)])
     def ch_index
     if (minimap2_index) {
         // A prebuilt index must match --host_fasta: host_* contigs with it, none without it.
@@ -115,7 +115,7 @@ workflow NANOMAP {
         // the host genome instead of to conserved graft regions; HOST_FILTER removes them below
         def ch_index_fasta = ch_fasta
         if (host_fasta) {
-            COMBINE_REFERENCE(ch_fasta, file(host_fasta, checkIfExists: true))
+            COMBINE_REFERENCE(ch_fasta, [genomeName(host_fasta), file(host_fasta, checkIfExists: true)])
             ch_index_fasta = COMBINE_REFERENCE.out.fasta.collect()
         }
         // Built with the same preset as the alignment: a prebuilt index fixes k/w for minimap2
@@ -263,3 +263,17 @@ workflow NANOMAP {
     THE END
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 */
+
+/*
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    FUNCTIONS
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+*/
+
+// Short name for a genome FASTA, used in reference file names. iGenomes calls every FASTA
+// genome.fa (<build>/Sequence/WholeGenomeFasta/genome.fa), so use the build folder for those.
+def genomeName(fasta_path) {
+    def f = file(fasta_path)
+    def build = f.parent?.parent?.parent
+    return (f.simpleName == 'genome' && f.parent?.name == 'WholeGenomeFasta' && build) ? build.name : f.simpleName
+}

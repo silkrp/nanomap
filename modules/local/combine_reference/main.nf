@@ -1,5 +1,5 @@
 process COMBINE_REFERENCE {
-    tag "${fasta.name} + ${host_fasta.name}"
+    tag "${meta.id} + ${host_id}"
     label 'process_single'
 
     conda "${moduleDir}/environment.yml"
@@ -9,7 +9,7 @@ process COMBINE_REFERENCE {
 
     input:
     tuple val(meta), path(fasta)
-    path host_fasta
+    tuple val(host_id), path(host_fasta, stageAs: 'host/*')   // own folder: iGenomes names every FASTA genome.fa
 
     output:
     tuple val(meta), path("*.combined.fa"), emit: fasta
@@ -22,9 +22,9 @@ process COMBINE_REFERENCE {
     // Graft (e.g. human) + host (e.g. mouse) reference for xenograft (PDX) samples. Host contigs
     // are renamed host_<name> so they cannot clash with graft contigs (both use chr1, ...) and
     // are listed after all graft contigs, so HOST_FILTER can drop them from the BAM header.
-    def prefix = task.ext.prefix ?: "${meta.id}_${host_fasta.name.replaceAll(/\.(fa|fasta|fna)(\.gz)?$/, '')}"
+    def prefix = task.ext.prefix ?: "${meta.id}_${host_id}"
     def cat_fasta = fasta.name.endsWith('.gz') ? 'zcat' : 'cat'
-    def cat_host  = host_fasta.name.endsWith('.gz') ? 'zcat' : 'cat'
+    def cat_host  = host_fasta.toString().endsWith('.gz') ? 'zcat' : 'cat'
     """
     set -o pipefail
     {
@@ -34,7 +34,7 @@ process COMBINE_REFERENCE {
     """
 
     stub:
-    def prefix = task.ext.prefix ?: "${meta.id}_${host_fasta.name.replaceAll(/\.(fa|fasta|fna)(\.gz)?$/, '')}"
+    def prefix = task.ext.prefix ?: "${meta.id}_${host_id}"
     """
     touch ${prefix}.combined.fa
     """

@@ -102,7 +102,7 @@ The modification tag check confirms that the MM/ML tags in the final BAM describ
 <summary>Output files</summary>
 
 - `reference/`
-  - `<fasta>_<host>.combined.fa`: reference + host genome (host contigs renamed `host_*`), with `--host_fasta`.
+  - `<fasta>_<host>.combined.fa`: reference + host genome (host contigs renamed `host_*`), with `--host_fasta`. Named after the two FASTA files; iGenomes FASTAs (all called `genome.fa`) are named after their build instead, e.g. `GRCh38_GRCm39.combined.fa`.
   - `<gtf>.junctions.bed`: annotated junctions (BED12) made from `--gtf` for spliced alignment (RNA modes).
   - `<fasta>.mmi`: minimap2 index built with `--minimap2_preset`. Saved with `--save_reference`; pass it to later runs with `--minimap2_index`.
 
