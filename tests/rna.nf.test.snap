@@ -8,9 +8,6 @@
                 "FASTPLONG": {
                     "fastplong": "0.4.1"
                 },
-                "GTF2BED": {
-                    "minimap2": "2.30-r1287"
-                },
                 "MINIMAP2_ALIGN": {
                     "minimap2": "2.30-r1287"
                 },
@@ -64,7 +61,7 @@
                 "multiqc_cramino.txt:md5,3609604b8b9907f56af460d1b722ca10",
                 "multiqc_fastp.txt:md5,883c318e4bfc715de88d0fa3eb7e563e",
                 "multiqc_general_stats.txt:md5,5998ab5640a1ba3de40d79024e095c11",
-                "genes.junctions.bed:md5,e2d123faa324c64ce0a380766e576780",
+                "genes.junctions.bed:md5,c0fecfbc01b711e75a3214a02f9e8b88",
                 "reference.mmi:md5,b75cb563339fce9fc8ae4021a3209359"
             ],
             [
@@ -92,7 +89,7 @@
                 "Path\tRNA1.bam"
             ]
         ],
-        "timestamp": "2026-12-16T19:49:54.957423",
+        "timestamp": "2026-12-18T17:06:05.762334",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "26.10.8"
@@ -106,9 +103,6 @@
                 },
                 "FASTPLONG": {
                     "fastplong": "0.4.1"
-                },
-                "GTF2BED": {
-                    "minimap2": "2.30-r1287"
                 },
                 "MINIMAP2_ALIGN": {
                     "minimap2": "2.30-r1287"
@@ -195,7 +189,7 @@
                 "multiqc_modtag_check.txt:md5,de339768caf96685c53de14194f2f9b2",
                 "multiqc_modtag_repair.txt:md5,a00396c5006c1129cd72806411e22ca0",
                 "RNA1.modtag_check.tsv:md5,34bb43ba4fe3d038ac54d3b82d4687f5",
-                "genes.junctions.bed:md5,e2d123faa324c64ce0a380766e576780",
+                "genes.junctions.bed:md5,c0fecfbc01b711e75a3214a02f9e8b88",
                 "reference.mmi:md5,a7af94f8cdbe5cd7a445d86890d729f6"
             ],
             [
@@ -223,7 +217,7 @@
                 "Path\tRNA1.bam"
             ]
         ],
-        "timestamp": "2026-12-16T19:50:27.970133",
+        "timestamp": "2026-12-18T17:06:30.859618",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "26.10.8"
