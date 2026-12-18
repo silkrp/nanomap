@@ -34,7 +34,7 @@ An [example samplesheet](../assets/samplesheet.csv) has been provided with the p
 
 Dorado writes the modification calls into each read as MM, ML and MN tags (in the BAM, or in the FASTQ header with `--emit-fastq`). Only the tags in `--keep_tags` (default `MM,ML,MN`) are kept and copied into the aligned BAM; Dorado's other tags are dropped, which avoids a second RG tag and the large move table (mv).
 
-After fastplong trimming, the tags are repaired with `modkit repair` so that they match the trimmed reads (see [output](output.md#modification-tag-repair)). Data without modification calls still runs; use `--skip_modtag_repair` to skip the repair step for it.
+For DNA, after fastplong trimming, the tags are repaired with `modkit repair` so that they match the trimmed reads (see [output](output.md#modification-tag-repair)). Data without modification calls still runs; use `--skip_modtag_repair` to skip the repair step for it.
 
 ### Reference and index
 
@@ -64,7 +64,7 @@ The minimap2 index depends on the mode (`--minimap2_preset`, and `-k14` for dire
 
 ### Read length filter
 
-`--min_read_length` discards reads shorter than this many bases during fastplong filtering (fastplong's default is 20 bp). Very short ONT reads map less uniquely and rarely span structural variants; 500-1000 bp is a common cut-off for whole-genome data.
+`--min_read_length` discards reads shorter than this many bases during fastplong filtering (fastplong's default is 20 bp). fastplong only runs for `--mode dna`, so it has no effect in the RNA modes. Very short ONT reads map less uniquely and rarely span structural variants; 500-1000 bp is a common cut-off for whole-genome data.
 
 ### BAM or CRAM output
 

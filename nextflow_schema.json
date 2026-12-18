@@ -316,21 +316,21 @@
                     "type": "boolean",
                     "default": false,
                     "fa_icon": "fas fa-forward",
-                    "description": "Skip fastplong read trimming / filtering (reads are aligned as they are)."
+                    "description": "Skip fastplong read trimming / filtering (reads are aligned as they are). fastplong only runs with --mode dna; the RNA modes always skip it."
                 },
                 "min_read_length": {
                     "type": "integer",
                     "minimum": 1,
                     "fa_icon": "fas fa-ruler-horizontal",
                     "description": "Discard reads shorter than this (bp) during fastplong filtering. Default: fastplong's own (20 bp).",
-                    "help_text": "Passed to fastplong as --length_required. Very short ONT reads map less uniquely and rarely span structural variants; 500-1000 bp is a common cut-off for whole-genome data. Has no effect with --skip_fastplong."
+                    "help_text": "Passed to fastplong as --length_required. Very short ONT reads map less uniquely and rarely span structural variants; 500-1000 bp is a common cut-off for whole-genome data. Has no effect with --skip_fastplong or in the RNA modes (fastplong only runs for DNA)."
                 },
                 "skip_modtag_repair": {
                     "type": "boolean",
                     "default": false,
                     "fa_icon": "fas fa-forward",
                     "description": "Skip repairing the modification tags (MM/ML/MN) of reads trimmed by fastplong.",
-                    "help_text": "fastplong trims the read sequence but not its MM/ML/MN tags, which then no longer match the read. By default the tags are repaired with modkit repair; reads it cannot repair keep their sequence but lose these tags. Skip this only for data basecalled without modified-base calling (it is also skipped when --keep_tags does not include MM, or with --skip_fastplong)."
+                    "help_text": "fastplong trims the read sequence but not its MM/ML/MN tags, which then no longer match the read. By default the tags are repaired with modkit repair; reads it cannot repair keep their sequence but lose these tags. Skip this only for data basecalled without modified-base calling (it is also skipped when --keep_tags does not include MM, with --skip_fastplong, and in the RNA modes, where fastplong does not run)."
                 }
             }
         },
@@ -377,7 +377,7 @@
             "title": "QC options",
             "type": "object",
             "fa_icon": "fas fa-chart-bar",
-            "description": "Alignment QC. Read QC comes from fastplong.",
+            "description": "Alignment QC. Read QC comes from fastplong (DNA).",
             "properties": {
                 "skip_cramino": {
                     "type": "boolean",

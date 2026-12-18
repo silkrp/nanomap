@@ -46,7 +46,7 @@ With `--output_format cram` the alignments are published as CRAM instead (typica
 
 </details>
 
-[fastplong](https://github.com/OpenGene/fastplong) trims adapters and filters long reads. Its read-length, quality and filtering results are in the MultiQC report. Skipped with `--skip_fastplong`.
+[fastplong](https://github.com/OpenGene/fastplong) trims adapters and filters long reads. Its read-length, quality and filtering results are in the MultiQC report. Runs for `--mode dna` only; skipped with `--skip_fastplong`. The RNA modes align the reads untrimmed: Dorado already trims the adapters, fastplong's quality filter is tuned for DNA reads, and spliced alignment soft-clips leftover ends.
 
 ### Modification tag repair
 
@@ -59,7 +59,7 @@ With `--output_format cram` the alignments are published as CRAM instead (typica
 
 </details>
 
-fastplong trims the read sequence but not its MM/ML/MN tags, which then no longer match the read: `modkit` fails or puts calls on the wrong bases. [`modkit repair`](https://github.com/nanoporetech/modkit) projects the tags of each untrimmed read onto its trimmed version. Reads it cannot repair (for example data without modified-base calls) are kept, with these tags removed. Skipped with `--skip_modtag_repair` or `--skip_fastplong`, or when `--keep_tags` does not include MM.
+fastplong trims the read sequence but not its MM/ML/MN tags, which then no longer match the read: `modkit` fails or puts calls on the wrong bases. [`modkit repair`](https://github.com/nanoporetech/modkit) projects the tags of each untrimmed read onto its trimmed version. Reads it cannot repair (for example data without modified-base calls) are kept, with these tags removed. Skipped with `--skip_modtag_repair` or `--skip_fastplong`, in the RNA modes (no fastplong, so the tags still match), or when `--keep_tags` does not include MM.
 
 ### Host read removal
 

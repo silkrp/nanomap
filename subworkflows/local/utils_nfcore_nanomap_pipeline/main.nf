@@ -171,10 +171,20 @@ def validateInputParameters() {
     if (params.mode != 'dna' && !params.junc_bed && !gtf) {
         log.warn("--mode ${params.mode} without --gtf or --junc_bed: spliced alignment will not use annotated junctions.")
     }
+    if (params.mode != 'dna' && params.min_read_length) {
+        log.warn("--min_read_length has no effect with --mode ${params.mode}: fastplong (which applies it) only runs for DNA.")
+    }
     if (params.minimap2_index) {
         def host_note = params.host_fasta ? ', and on the combined reference (saved by an earlier run with --host_fasta --save_reference)' : ''
         log.warn("Using the prebuilt minimap2 index ${params.minimap2_index}: it must have been built with the preset used for --mode ${params.mode}${host_note} (see docs/usage.md).")
     }
+}
+
+//
+// fastplong trims / filters DNA reads only (see workflows/nanomap.nf)
+//
+def runsFastplong() {
+    return params.mode == 'dna' && !params.skip_fastplong
 }
 
 //
@@ -227,8 +237,8 @@ def toolCitationText() {
     def citation_text = [
             "Tools used in the workflow included:",
             "samtools (Danecek et al. 2021),",
-            params.skip_fastplong ? "" : "fastplong (Chen 2025),",
-            params.skip_fastplong || params.skip_modtag_repair ? "" : "modkit (Oxford Nanopore Technologies),",
+            !runsFastplong() ? "" : "fastplong (Chen 2025),",
+            !runsFastplong() || params.skip_modtag_repair ? "" : "modkit (Oxford Nanopore Technologies),",
             "minimap2 (Li 2018, 2021),",
             params.skip_cramino ? "" : "cramino (De Coster and Rademakers 2023),",
             params.skip_mosdepth ? "" : "mosdepth (Pedersen and Quinlan 2018),",
@@ -245,8 +255,8 @@ def toolBibliographyText() {
     // Uncomment function in methodsDescriptionText to render in MultiQC report
     def reference_text = [
             "<li>Danecek, P., et al. (2021). Twelve years of SAMtools and BCFtools. GigaScience, 10(2). doi: 10.1093/gigascience/giab008</li>",
-            params.skip_fastplong ? "" : "<li>Chen, S. (2025). fastp 1.0: An ultra-fast all-round tool for FASTQ data quality control and preprocessing. iMeta, 4(5), e70078. doi: 10.1002/imt2.70078</li>",
-            params.skip_fastplong || params.skip_modtag_repair ? "" : "<li>Oxford Nanopore Technologies. modkit, URL: https://github.com/nanoporetech/modkit</li>",
+            !runsFastplong() ? "" : "<li>Chen, S. (2025). fastp 1.0: An ultra-fast all-round tool for FASTQ data quality control and preprocessing. iMeta, 4(5), e70078. doi: 10.1002/imt2.70078</li>",
+            !runsFastplong() || params.skip_modtag_repair ? "" : "<li>Oxford Nanopore Technologies. modkit, URL: https://github.com/nanoporetech/modkit</li>",
             "<li>Li, H. (2018). Minimap2: pairwise alignment for nucleotide sequences. Bioinformatics, 34(18), 3094–3100. doi: 10.1093/bioinformatics/bty191</li>",
             params.skip_cramino ? "" : "<li>De Coster, W., & Rademakers, R. (2023). NanoPack2: population-scale evaluation of long-read sequencing data. Bioinformatics, 39(5), btad311. doi: 10.1093/bioinformatics/btad311</li>",
             params.skip_mosdepth ? "" : "<li>Pedersen, B. S., & Quinlan, A. R. (2018). Mosdepth: quick coverage calculation for genomes and exomes. Bioinformatics, 34(5), 867–868. doi: 10.1093/bioinformatics/btx699</li>",

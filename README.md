@@ -30,7 +30,7 @@ What it takes care of:
 ```mermaid
 flowchart TD
     A["Dorado FASTQ.gz / unaligned BAM<br/>(one or more per sample)"] --> B["PREPARE_READS<br/>merge per sample, keep MM/ML/MN tags"]
-    B --> C["fastplong<br/>trim + filter reads"]
+    B --> C["fastplong (DNA)<br/>trim + filter reads"]
     C --> D["modkit repair<br/>fit MM/ML/MN to the trimmed reads"]
     D --> E["minimap2<br/>align (dna / cdna / direct_rna)"]
     R["--fasta / --genome<br/>(+ --host_fasta)"] --> I["minimap2 index<br/>(or --minimap2_index)"]
@@ -46,8 +46,8 @@ flowchart TD
 ```
 
 1. **Prepare reads** ([`samtools`](https://www.htslib.org/)): merge each sample's input files into one, keeping only the read tags in `--keep_tags` (default `MM,ML,MN`).
-2. **Trim and filter** ([`fastplong`](https://github.com/OpenGene/fastplong)): quality and adapter trimming, read filtering (`--min_read_length`).
-3. **Repair the modification tags** ([`modkit repair`](https://github.com/nanoporetech/modkit)): copy each read's MM/ML/MN from the untrimmed read onto the trimmed read. Reads that cannot be repaired are kept, without the tags.
+2. **Trim and filter** ([`fastplong`](https://github.com/OpenGene/fastplong), DNA only): quality and adapter trimming, read filtering (`--min_read_length`). The RNA modes skip it: Dorado already trims the adapters, and fastplong's quality filter is tuned for DNA reads.
+3. **Repair the modification tags** ([`modkit repair`](https://github.com/nanoporetech/modkit), DNA only, after fastplong): copy each read's MM/ML/MN from the untrimmed read onto the trimmed read. Reads that cannot be repaired are kept, without the tags.
 4. **Align** ([`minimap2`](https://github.com/lh3/minimap2)): with `-y` (copy the tags into the BAM), `-Y` (soft-clip supplementary alignments so their tags still match) and `--secondary=no`; spliced alignment with annotated junctions for RNA.
 5. **Remove host reads** (`--host_fasta` only): drop reads whose best alignment is on the host genome.
 6. **Alignment QC** ([`cramino`](https://github.com/wdecoster/cramino) with a sex check, [`mosdepth`](https://github.com/brentp/mosdepth), modification tag check, [`modkit summary`](https://github.com/nanoporetech/modkit)).
@@ -61,7 +61,7 @@ flowchart TD
 | `cdna`          | cDNA (either strand)      | `-x splice:hq`                  | `--gtf` or `--junc_bed`      | cramino `--spliced`                                   |
 | `direct_rna`    | direct RNA (sense strand) | `-x splice -uf -k14`            | `--gtf` or `--junc_bed`      | cramino `--spliced`, tag check, modkit summary        |
 
-cDNA has no modification calls, so tag repair and the modification QC are skipped for `--mode cdna`. Direct RNA keeps its modification tags (e.g. m6A), like DNA. Not sure which you have? The basecalling model in a read's RG tag tells you: `rna004_...` is direct RNA; cDNA is basecalled with a DNA model (`dna_r10.4.1_...`).
+Neither RNA mode runs fastplong, so the reads are aligned untrimmed and no tag repair is needed. cDNA has no modification calls, so the modification QC is skipped for `--mode cdna`. Direct RNA keeps its modification tags (e.g. m6A), like DNA. Not sure which you have? The basecalling model in a read's RG tag tells you: `rna004_...` is direct RNA; cDNA is basecalled with a DNA model (`dna_r10.4.1_...`).
 
 ## Quick start
 
@@ -123,10 +123,10 @@ The index depends on the minimap2 preset, so it has to come from a run with the 
 | `--save_reference`           | `false`            | Save the index (and the junction BED / combined reference) to `reference/`.                                   |
 | `--output_format`            | `bam`              | `bam` or `cram`. A CRAM needs the reference FASTA to be read.                                                  |
 | `--keep_tags`                | `MM,ML,MN`         | Read tags to keep from the input (`*` for all). Dorado's other tags (e.g. RG, the move table) are dropped.      |
-| `--min_read_length`          | fastplong's (20 bp) | Discard reads shorter than this.                                                                             |
+| `--min_read_length`          | fastplong's (20 bp) | Discard reads shorter than this (DNA only).                                                                  |
 | `--minimap2_preset`          | by mode            | minimap2 `-x` preset, for both the index and the alignment.                                                   |
 | `--keep_secondary`           | `false`            | Keep secondary alignments (off by default: they have no sequence, but keep the MM/ML tags).                   |
-| `--skip_fastplong`           | `false`            | Align the reads untrimmed (tag repair is then not needed and skipped).                                        |
+| `--skip_fastplong`           | `false`            | Align DNA reads untrimmed (tag repair is then not needed and skipped). The RNA modes always skip fastplong.   |
 | `--skip_modtag_repair`       | `false`            | Skip the tag repair (e.g. data without modification calls).                                                  |
 | `--skip_cramino`, `--skip_mosdepth`, `--skip_modtag_check`, `--skip_modkit_summary` | `false` | Skip a QC step.                                                  |
 
@@ -146,8 +146,8 @@ The pipeline stops, or warns, instead of producing BAMs that look fine but are n
 ```
 results/
 ├── alignment/            <sample>.bam + .bai   (or .cram + .crai with --output_format cram)
-├── fastplong/            read QC and trimming reports
-├── modtag_repair/        modkit repair log and counts of repaired reads
+├── fastplong/            read QC and trimming reports (DNA)
+├── modtag_repair/        modkit repair log and counts of repaired reads (DNA)
 ├── qc/
 │   ├── cramino/          reads, yield, N50, identity, coverage, per-chromosome counts
 │   ├── mosdepth/         coverage (DNA)

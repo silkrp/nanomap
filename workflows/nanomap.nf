@@ -55,9 +55,12 @@ workflow NANOMAP {
     def ch_reads = PREPARE_READS.out.reads
 
     //
-    // MODULE: Read trimming / filtering + read QC
+    // MODULE: Read trimming / filtering + read QC (DNA only)
     //
-    if (!params.skip_fastplong) {
+    // Not in the RNA modes: Dorado already trims the adapters, fastplong's quality filter is
+    // tuned for DNA reads (it can drop many good direct RNA reads), and spliced alignment
+    // soft-clips leftover ends. Skipping it also leaves the MM/ML tags valid, so no repair.
+    if (params.mode == 'dna' && !params.skip_fastplong) {
         FASTPLONG(ch_reads, [], false, false)
         ch_multiqc_files = ch_multiqc_files.mix(FASTPLONG.out.json.map { _meta, json -> json })
 
